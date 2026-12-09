@@ -3,6 +3,7 @@ This module contains classes to convert between keys and files using the pattern
 """
 
 import re
+from functools import cache
 from collections import namedtuple
 from pathlib import Path
 
@@ -40,6 +41,11 @@ def regex_from_filepattern(filepattern):
     f.append(re.escape(filepattern[last:]))
     f.append("$")
     return "".join(f)
+
+
+@cache
+def _compiled_regex(filepattern):
+    return re.compile(regex_from_filepattern(filepattern))
 
 
 class FileKey(
@@ -82,13 +88,13 @@ class FileKey(
 
     @classmethod
     def get_filekey_from_pattern(cls, filename, pattern=None):
-        key_pattern_rx = re.compile(
-            regex_from_filepattern(str(cls.key_pattern) if pattern is None else str(pattern))
-        )
-        if key_pattern_rx.match(filename) is None:
-            return None
+        pattern = str(cls.key_pattern) if pattern is None else str(pattern)
+        match = _compiled_regex(pattern).match(filename)
+        if match is None:
+            msg = f"file name {filename} does not match the pattern {pattern}"
+            raise ValueError(msg)
         else:
-            d = key_pattern_rx.match(filename).groupdict()
+            d = match.groupdict()
             for entry in list(d):
                 if entry not in cls._fields:
                     d.pop(entry)
@@ -119,16 +125,7 @@ class FileKey(
         return cls(**d)
 
     def get_path_from_filekey(self, pattern, **kwargs):
-        if kwargs is None:
-            return smk.io.expand(pattern, **self._asdict())
-        else:
-            for entry, value in kwargs.items():
-                if isinstance(value, dict):
-                    if len(next(iter(set(value).intersection(self._list())))) > 0:
-                        kwargs[entry] = value[next(iter(set(value).intersection(self._list())))]
-                    else:
-                        kwargs.pop(entry)
-            return smk.io.expand(pattern, **self._asdict(), **kwargs)
+        return smk.io.expand(pattern, **self._asdict(), **kwargs)
 
     # get_path_from_key
     @classmethod
@@ -194,13 +191,4 @@ class ProcessingFileKey(FileKey):
             pattern = str(pattern)
         if not isinstance(pattern, str):
             pattern = pattern(self.tier, self.identifier)
-        if kwargs is None:
-            return smk.io.expand(pattern, **self._asdict())
-        else:
-            for entry, value in kwargs.items():
-                if isinstance(value, dict):
-                    if len(next(iter(set(value).intersection(self._list())))) > 0:
-                        kwargs[entry] = value[next(iter(set(value).intersection(self._list())))]
-                    else:
-                        kwargs.pop(entry)
-            return smk.io.expand(pattern, **self._asdict(), **kwargs)
+        return smk.io.expand(pattern, **self._asdict(), **kwargs)
