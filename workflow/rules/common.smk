@@ -2,7 +2,8 @@
 Helper functions for running data production
 """
 
-import pathlib, os
+from functools import cache
+
 import snakemake as smk
 from dbetto import AttrsDict, TextDB
 from hadesflow.methods.utils import (
@@ -11,13 +12,11 @@ from hadesflow.methods.utils import (
 )
 from hadesflow.methods import FileKey
 from hadesflow.methods.patterns import (
-    # par_overwrite_path,
     get_pattern_pars,
     get_pattern_tier_daq,
     get_pattern_tier,
 )
 from hadesflow.scripts.flow.build_filelist import get_filelist_full_wildcards
-from hadesflow.methods.paths import tier_daq_path
 from legenddataflowscripts.workflow import as_ro
 
 
@@ -26,14 +25,8 @@ def ro(path):
 
 
 def get_search_pattern(tier):
-    if tier in ("daq", "daq_compress"):
-        return get_pattern_tier(config, "daq", check_in_cycle=False)
-    elif get_pattern_tier(config, "raw", check_in_cycle=False) == get_pattern_tier(
-        config, "raw", check_in_cycle=True
-    ):
-        return get_pattern_tier(config, "daq", check_in_cycle=False)
-    else:
-        return get_pattern_tier(config, "raw", check_in_cycle=False)
+    """Return the DAQ file pattern: the files of every `tier` are listed from the DAQ files."""
+    return get_pattern_tier(config, "daq", check_in_cycle=False)
 
 
 def get_daq_file(wildcards):
@@ -43,10 +36,18 @@ def get_daq_file(wildcards):
     return smk.io.expand(get_pattern_tier_daq(config), **wildcards)[0]
 
 
-def expand_wildcard_to_file(wildcards, tier):
-    pattern = get_pattern_pars(config, tier, check_in_cycle=False)
-    wildcards = AttrsDict(wildcards)
-
+@cache
+def expand_wildcard_to_file(experiment, detector, campaign, measurement, tier):
+    """Return the `tier` parameter file of the first DAQ file of a measurement."""
+    wildcards = AttrsDict(
+        {
+            "experiment": experiment,
+            "detector": detector,
+            "campaign": campaign,
+            "measurement": measurement,
+            "run": "*",
+        }
+    )
     files = get_filelist_full_wildcards(
         wildcards,
         config,
@@ -56,50 +57,41 @@ def expand_wildcard_to_file(wildcards, tier):
     )
     if not files:
         msg = (
-            f"no DAQ file found for detector {wildcards.detector}, "
-            f"campaign {wildcards.campaign}, measurement {wildcards.measurement}"
+            f"no DAQ file found for detector {detector}, "
+            f"campaign {campaign}, measurement {measurement}"
         )
         raise FileNotFoundError(msg)
     return FileKey.get_full_path_from_filename(
-        files[0], get_pattern_tier(config, "raw", check_in_cycle=False), pattern
-    )
+        files[0],
+        get_pattern_tier(config, "raw", check_in_cycle=False),
+        get_pattern_pars(config, tier, check_in_cycle=False),
+    )[0]
 
 
 def get_par_file(wildcards, tier):
-
-    measurement = wildcards.measurement
-    wildcards = AttrsDict(dict(wildcards))
-
-    if Path(
+    """Return the `tier` parameter files used to process the measurement in `wildcards`."""
+    # parameters from the Th-228 lateral measurement, or from the top one if
+    # there is no lateral measurement
+    lateral_dir = Path(
         str(get_pattern_tier_daq(config).parent)
         .replace("{campaign}", wildcards.campaign)
         .replace("{detector}", wildcards.detector)
         .replace("{measurement}", "th_HS2_lat_psa")
-    ).is_dir():
-        wildcards["measurement"] = "th_HS2_lat_psa"
-    else:
-        wildcards["measurement"] = "th_HS2_top_psa"
+    )
+    th_measurement = "th_HS2_lat_psa" if lateral_dir.is_dir() else "th_HS2_top_psa"
 
-    wildcards["run"] = "*"
-    wildcards["timestamp"] = "*"
+    key = (wildcards.experiment, wildcards.detector, wildcards.campaign)
+    files = [expand_wildcard_to_file(*key, th_measurement, tier)]
 
-    files = expand_wildcard_to_file(wildcards, tier)
-
-    if (
-        measurement
-        in ["am_HS1_lat_ssh", "am_HS1_top_ssh", "am_HS1_lat_dlt", "am_HS1_top_dlt"]
-        and tier == "hit"
-    ):
-        wildcards["measurement"] = "am_HS1_lat_dlt"
-        files += expand_wildcard_to_file(wildcards, tier)
+    # the Am-241 measurements also use the hit parameters of am_HS1_lat_dlt
+    if tier == "hit" and wildcards.measurement in [
+        "am_HS1_lat_ssh",
+        "am_HS1_top_ssh",
+        "am_HS1_lat_dlt",
+        "am_HS1_top_dlt",
+    ]:
+        files.append(expand_wildcard_to_file(*key, "am_HS1_lat_dlt", tier))
     return files
-
-    # if wildcards.measurement == "bkg":
-    #     measurement = "th_HS2_top_psa"
-    # elif wildcards.measurement == "co_HS5_top_hvs":
-    #     measurement = "co_HS5_top_dlt"
-    # elif wildcards.measurement == "am_HS1_top_ssh":
-    #     measurement = "am_HS1_lat_ssh"
 
 
 def get_config_files(config_db, timestamp, measurement, channel, rule_name, field):
