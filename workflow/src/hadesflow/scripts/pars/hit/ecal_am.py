@@ -34,53 +34,6 @@ except AttributeError:  # np < 2
     warnings.filterwarnings(action="ignore", category=np.RankWarning)
 
 
-def plot_2614_timemap(
-    data,
-    cal_energy_param,
-    selection_string,
-    figsize=(8, 6),
-    fontsize=12,
-    erange=(2580, 2630),
-    dx=1,
-    time_dx=180,
-):
-    plt.rcParams["figure.figsize"] = figsize
-    plt.rcParams["font.size"] = fontsize
-
-    selection = data.query(f"{cal_energy_param}>2560&{cal_energy_param}<2660&{selection_string}")
-
-    fig = plt.figure()
-    if len(selection) == 0:
-        pass
-    else:
-        time_bins = np.arange(
-            (np.amin(data["timestamp"]) // time_dx) * time_dx,
-            ((np.amax(data["timestamp"]) // time_dx) + 2) * time_dx,
-            time_dx,
-        )
-
-        plt.hist2d(
-            selection["timestamp"],
-            selection[cal_energy_param],
-            bins=[time_bins, np.arange(erange[0], erange[1] + dx, dx)],
-            norm=LogNorm(),
-        )
-
-    ticks, _ = plt.xticks()
-    plt.xlabel(
-        f"Time starting : {datetime.fromtimestamp(ticks[0], UTC).strftime('%d/%m/%y %H:%M')}"
-    )
-    plt.ylabel("Energy(keV)")
-    plt.ylim([erange[0], erange[1]])
-
-    plt.xticks(
-        ticks,
-        [datetime.fromtimestamp(tick, UTC).strftime("%H:%M") for tick in ticks],
-    )
-    plt.close()
-    return fig
-
-
 def get_median(x):
     if len(x[~np.isnan(x)]) < 10:
         return np.nan
