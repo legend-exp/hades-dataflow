@@ -61,12 +61,6 @@ dependencies = [
     "pip",
 ]
 
-#"legend-dataflow-scripts @  file:///${PROJECT_ROOT}/../legend-dataflow-scripts",
-# "legend-daq2lh5 @  file:///${PROJECT_ROOT}/software/python/src/legend-daq2lh5
-# "pygama @ file:///${PROJECT_ROOT}/software/python/src/pygama",
-# "dspeed @ file:///${PROJECT_ROOT}/software/python/src/dspeed",
-# "legend-pydataobj @ file:///${PROJECT_ROOT}/software/python/src/legend-pydataobj",
-
 [project.optional-dependencies]
 # these are needed to run the data production
 runprod = [
@@ -85,15 +79,6 @@ dev = [
     "hades_dataflow[runprod,test]",
     "pre-commit",
 ]
-docs = [
-    "sphinx>=7.0",
-    "myst_parser>=0.13",
-    "sphinx_inline_tabs",
-    "sphinx_copybutton",
-    "sphinx_autodoc_typehints",
-    "furo>=2023.08.17",
-]
-
 
 [tool.uv.workspace]
 exclude = ["generated", "inputs", "software", "workflow"]
@@ -152,21 +137,6 @@ isort.required-imports = ["from __future__ import annotations"]
 "tests/**" = ["T20"]
 "noxfile.py" = ["T20"]
 
-
-[tool.pylint]
-py-version = "3.9"
-ignore-paths = [".*/_version.py"]
-reports.output-format = "colorized"
-similarities.ignore-imports = "yes"
-messages_control.disable = [
-  "design",
-  "fixme",
-  "line-too-long",
-  "missing-module-docstring",
-  "missing-function-docstring",
-  "wrong-import-position",
-  "too-many-nested-blocks"
-]
 
 [project.scripts]
 build-dsp-hades                = "hadesflow.scripts.tier.dsp:build_dsp_hades"
