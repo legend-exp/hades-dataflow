@@ -4,80 +4,71 @@ import datetime as dt
 import os
 from pathlib import Path
 
-from snakemake.script import snakemake  # snakemake > 8.16
-
-print("INFO: dataflow ran successfully, now few final checks and scripts")
+try:
+    from snakemake.script import snakemake  # snakemake > 8.16
+except ImportError:  # not running inside a Snakemake job (e.g. unit tests)
+    snakemake = None
 
 
 def check_log_files(log_path, output_file, gen_output, warning_file=None):
+    """Summarize errors and warnings of all log files, then delete the logs.
+
+    A Python traceback counts as an error, reported by its last line.
+    """
     now = dt.datetime.now(dt.UTC).strftime("%d/%m/%y %H:%M")
-    Path(output_file).parent.mkdir(parents=True, exist_ok=True)
+
+    errors = []
+    warnings = []
+    for file in Path(log_path).rglob("*.log"):
+        in_traceback = False
+        for line in Path(file).read_text().splitlines():
+            if line.startswith("Traceback (most recent call last):"):
+                in_traceback = True
+            elif in_traceback:
+                # the first line without indentation is the exception
+                if line.strip() and line[0] not in " \t":
+                    errors.append(f"{file.name} : {line}\n")
+                    in_traceback = False
+            elif "ERROR" in line:
+                errors.append(f"{file.name} : {line}\n")
+            elif "WARNING" in line:
+                warnings.append(f"{file.name} : {line}\n")
+        Path(file).unlink()
+
+    def write_summary(path, lines, label):
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        with Path(path).open("w") as f:
+            f.write(
+                f"{gen_output} successfully generated at {now} with "
+                f"{label if lines else 'no ' + label} \n"
+            )
+            f.writelines(lines)
+
+    write_summary(output_file, errors, "errors")
     if warning_file is not None:
-        Path(warning_file).parent.mkdir(parents=True, exist_ok=True)
-        with Path(warning_file).open("w") as w, Path(output_file).open("w") as f:
-            n_errors = 0
-            n_warnings = 0
-            for file in Path(log_path).rglob("*.log"):
-                with Path(file).open() as r:
-                    text = r.read()
-                    if "ERROR" in text or "WARNING" in text:
-                        for line in text.splitlines():
-                            if "ERROR" in line:
-                                if n_errors == 0:
-                                    f.write(
-                                        f"{gen_output} successfully generated at {now} with errors \n"
-                                    )
-                                if n_warnings == 0:
-                                    w.write(
-                                        f"{gen_output} successfully generated at {now} with warnings \n"
-                                    )
-                                f.write(f"{Path(file).name} : {line}\n")
-                                n_errors += 1
-                            elif "WARNING" in line:
-                                w.write(f"{Path(file).name} : {line}\n")
-                                n_warnings += 1
-                    else:
-                        pass
-                Path(file).unlink()
-                text = None
-            if n_errors == 0:
-                f.write(f"{gen_output} successfully generated at {now} with no errors \n")
-            if n_warnings == 0:
-                w.write(f"{gen_output} successfully generated at {now} with no warnings \n")
-    else:
-        with Path(output_file).open("w") as f:
-            n_errors = 0
-            for file in Path(log_path).rglob("*.log"):
-                with Path(file).open() as r:
-                    text = r.read()
-                    if "ERROR" in text:
-                        for line in text.splitlines():
-                            if "ERROR" in line:
-                                if n_errors == 0:
-                                    f.write(
-                                        f"{gen_output} successfully generated at {now} with errors \n"
-                                    )
-                                f.write(f"{Path(file).name} : {line}\n")
-                                n_errors += 1
-                    else:
-                        pass
-                Path(file).unlink()
-                text = None
-            if n_errors == 0:
-                f.write(f"{gen_output} successfully generated at {now} with no errors \n")
+        write_summary(warning_file, warnings, "warnings")
+
     walk = list(os.walk(log_path))
     for path, _, _ in walk[::-1]:
         if len(list(Path(path).iterdir())) == 0:
             Path(path).rmdir()
 
 
-if snakemake.params.config.get("check_log_files", True):
-    print("INFO: ...checking log files")
-    check_log_files(
-        snakemake.params.log_path,
-        snakemake.output.summary_log,
-        snakemake.output.gen_output,
-        warning_file=snakemake.output.warning_log,
-    )
+if snakemake is not None:
+    print("INFO: dataflow ran successfully, now few final checks and scripts")
 
-Path(snakemake.output.gen_output).touch()
+    if snakemake.params.config.get("check_log_files", True):
+        print("INFO: ...checking log files")
+        check_log_files(
+            snakemake.params.log_path,
+            snakemake.output.summary_log,
+            snakemake.output.gen_output,
+            warning_file=snakemake.output.warning_log,
+        )
+    else:
+        # the rule declares both logs as outputs
+        for log in (snakemake.output.summary_log, snakemake.output.warning_log):
+            Path(log).parent.mkdir(parents=True, exist_ok=True)
+            Path(log).touch()
+
+    Path(snakemake.output.gen_output).touch()
