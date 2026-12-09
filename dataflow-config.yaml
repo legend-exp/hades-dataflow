@@ -40,7 +40,8 @@ paths:
   # Python environment that runs the tier and parameter scripts
   install: $_/.snakemake/legend-dataflow/venv
 
-# how scripts are run, selected with `--config system=<name>` (see the profiles)
+# how jobs run the scripts. Select one with `--config system=<name>` in
+# Snakemake and `--system <name>` in `dataflow install` (default: bare)
 # cmd and arg: container command put before each script call
 # env: environment variables set for each script call
 execenv:
