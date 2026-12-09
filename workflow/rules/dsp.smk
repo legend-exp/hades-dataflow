@@ -1,18 +1,11 @@
 """
-Snakemake rules for processing dsp tier. This is done in 4 steps:
-- extraction of pole zero constant(s) for each channel from cal data
-- extraction of energy filter parameters and charge trapping correction for each channel from cal data
-- combining of all channels into single pars files with associated plot and results files
-- running dsp over all channels using par file
+Snakemake rule for the dsp tier: runs the processing chain on each raw file,
+with the dsp parameters from the Th-228 measurement of the detector.
 """
 
 from hadesflow.methods.patterns import (
-    get_pattern_plts_tmp,
-    get_pattern_plts,
     get_pattern_tier,
-    get_pattern_pars_tmp,
     get_pattern_log,
-    get_pattern_pars,
 )
 from legenddataflowscripts.workflow import execenv_pyexe
 

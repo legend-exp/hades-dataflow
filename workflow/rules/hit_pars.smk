@@ -1,14 +1,23 @@
+"""
+Snakemake rules for the hit parameters of the HPGe detectors, from the dsp
+files of a calibration measurement:
+- quality cuts
+- Th-228: energy calibration, then A/E and LQ calibrations
+- Am-241: energy calibration
+"""
+
 from hadesflow.methods.patterns import (
     get_pattern_plts_tmp,
     get_pattern_plts,
-    get_pattern_tier,
     get_pattern_pars_tmp,
     get_pattern_log,
     get_pattern_pars,
 )
+from hadesflow.methods.paths import filelist_path
+from legenddataflowscripts.workflow import execenv_pyexe
 
 
-# This rule builds the qc using the calibration dsp files and fft files
+# quality cuts
 rule par_hit_qc:
     input:
         files=(
@@ -50,7 +59,7 @@ rule par_hit_qc:
         "--cal-files {input.files} "
 
 
-# This rule builds the energy calibration using the calibration dsp files
+# Th-228 energy calibration
 rule build_energy_calibration:
     input:
         files=(
@@ -107,7 +116,7 @@ rule build_energy_calibration:
         "--files {input.files}"
 
 
-# This rule builds the a/e calibration using the calibration dsp files
+# A/E calibration, from a Th-228 measurement
 rule build_aoe_calibration:
     input:
         files=(
@@ -163,7 +172,7 @@ rule build_aoe_calibration:
         "{input.files}"
 
 
-# This rule builds the lq calibration using the calibration dsp files
+# LQ calibration, from a Th-228 measurement
 rule build_lq_calibration:
     input:
         files=(
@@ -223,7 +232,7 @@ rule build_lq_calibration:
         "{input.files}"
 
 
-# This rule builds the energy calibration using the calibration dsp files
+# Am-241 energy calibration
 rule build_energy_calibration_am:
     input:
         files=(

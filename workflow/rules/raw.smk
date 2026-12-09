@@ -1,5 +1,6 @@
+"""Snakemake rule for the raw tier: converts each DAQ file to LH5."""
+
 from hadesflow.methods.patterns import (
-    get_pattern_tier_daq,
     get_pattern_tier,
     get_pattern_log,
 )
@@ -7,9 +8,7 @@ from legenddataflowscripts.workflow import execenv_pyexe
 
 
 rule build_raw:
-    """
-    This rule runs build raw, it takes in a daq file and outputs a raw file
-    """
+    """Convert a DAQ file to a raw tier file."""
     input:
         get_daq_file,
     output:
