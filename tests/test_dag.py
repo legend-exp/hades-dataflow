@@ -32,22 +32,33 @@ daq_runs = {
     not config_repo.is_dir(),
     reason="needs hades-dataflow-config cloned in inputs/dataprod/config",
 )
-def test_dry_run_one_detector(tmp_path):
+@pytest.mark.parametrize("raw_outside_cycle", [False, True])
+def test_dry_run_one_detector(tmp_path, raw_outside_cycle):
     # dataflow-config.yaml sets all paths relative to its own folder ($_), so
     # its copy puts the whole production in tmp_path. Without
     # hades_metadata_version the workflow leaves the checked out version of
     # the metadata repository as it is
     config = load_dict(repo / "dataflow-config.yaml")
     del config["hades_metadata_version"]
+    if raw_outside_cycle:
+        config["paths"]["tier_raw"] = str(tmp_path / "other_cycle/raw")
     write_dict(config, tmp_path / "dataflow-config.yaml")
     (tmp_path / "inputs/dataprod").mkdir(parents=True)
     (tmp_path / "inputs/dataprod/config").symlink_to(config_repo)
 
-    # empty DAQ files, no data is read in a dry run
+    # empty input files, no data is read in a dry run. Raw files outside the
+    # cycle are inputs: the DAQ files are not needed
     for meas, timestamp in daq_runs.items():
-        path = (
-            tmp_path / f"daq/V11947B/c1/{meas}/char_data-V11947B-{meas}-run0001-{timestamp}.fcio"
-        )
+        if raw_outside_cycle:
+            path = tmp_path / (
+                f"other_cycle/raw/V11947B/c1/{meas}/"
+                f"char_data-V11947B-{meas}-r001-20{timestamp}Z-tier_raw.lh5"
+            )
+        else:
+            path = (
+                tmp_path
+                / f"daq/V11947B/c1/{meas}/char_data-V11947B-{meas}-run0001-{timestamp}.fcio"
+            )
         path.parent.mkdir(parents=True, exist_ok=True)
         path.touch()
 
@@ -74,11 +85,12 @@ def test_dry_run_one_detector(tmp_path):
             for job in wf_api._workflow.dag.jobs
         )
 
-    # one job per DAQ file in each tier, the DSP and hit parameters from the
+    # one job per input file in each tier, the DSP and hit parameters from the
     # Th-228 lateral measurement, the Am-241 energy calibration from the Am-241
     # lateral measurement
     expected = Counter(
-        [(rule, meas) for rule in ("build_raw", "build_dsp", "build_hit") for meas in daq_runs]
+        [(rule, meas) for rule in ("build_dsp", "build_hit") for meas in daq_runs]
+        + [("build_raw", meas) for meas in daq_runs if not raw_outside_cycle]
         + [
             (rule, "th_HS2_lat_psa")
             for rule in (

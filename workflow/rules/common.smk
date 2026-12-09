@@ -25,8 +25,15 @@ def ro(path):
 
 
 def get_search_pattern(tier):
-    """Return the DAQ file pattern: the files of every `tier` are listed from the DAQ files."""
-    return get_pattern_tier(config, "daq", check_in_cycle=False)
+    """Return the pattern of the files from which the files of `tier` are listed.
+
+    These are the DAQ files. If the raw tier lies outside ``paths.tier``, the
+    raw files are produced elsewhere and are listed in their place.
+    """
+    raw = get_pattern_tier(config, "raw", check_in_cycle=False)
+    if tier == "daq" or raw == get_pattern_tier(config, "raw"):
+        return get_pattern_tier(config, "daq", check_in_cycle=False)
+    return raw
 
 
 def get_daq_file(wildcards):
@@ -38,7 +45,7 @@ def get_daq_file(wildcards):
 
 @cache
 def expand_wildcard_to_file(experiment, detector, campaign, measurement, tier):
-    """Return the `tier` parameter file of the first DAQ file of a measurement."""
+    """Return the `tier` parameter file of the first file of a measurement."""
     wildcards = AttrsDict(
         {
             "experiment": experiment,
@@ -51,13 +58,13 @@ def expand_wildcard_to_file(experiment, detector, campaign, measurement, tier):
     files = get_filelist_full_wildcards(
         wildcards,
         config,
-        get_pattern_tier(config, "daq", check_in_cycle=False),
+        get_search_pattern("raw"),
         "raw",
         ignore_keys_file=Path(dataflow_configs) / "ignored_cycles.yaml",
     )
     if not files:
         msg = (
-            f"no DAQ file found for detector {detector}, "
+            f"no DAQ or raw file found for detector {detector}, "
             f"campaign {campaign}, measurement {measurement}"
         )
         raise FileNotFoundError(msg)
@@ -73,7 +80,7 @@ def get_par_file(wildcards, tier):
     # parameters from the Th-228 lateral measurement, or from the top one if
     # there is no lateral measurement
     lateral_dir = Path(
-        str(get_pattern_tier_daq(config).parent)
+        str(get_search_pattern("raw").parent)
         .replace("{campaign}", wildcards.campaign)
         .replace("{detector}", wildcards.detector)
         .replace("{measurement}", "th_HS2_lat_psa")
