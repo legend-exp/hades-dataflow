@@ -27,14 +27,13 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v7
+      - name: Set up uv and Python ${{ matrix.python-version }}
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
+          activate-environment: true
       - name: Get dependencies and install hades-dataflow
-        run: |
-          python -m pip install --upgrade pip wheel setuptools
-          python -m pip install --upgrade .[test]
+        run: uv pip install '.[test]'
       - name: Run unit tests
         run: |
           python -m pytest
@@ -47,14 +46,13 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - name: Set up uv and Python
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.12"
+          activate-environment: true
       - name: Get dependencies and install hades-dataflow
-        run: |
-          python -m pip install --upgrade pip wheel setuptools
-          python -m pip install --upgrade .[test]
+        run: uv pip install '.[test]'
       - name: Clone hades-dataflow-config
         uses: actions/checkout@v7
         with:
