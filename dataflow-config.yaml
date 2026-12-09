@@ -1,6 +1,5 @@
 hades_metadata_version: main
 allow_none_par: false
-build_file_dbs: true
 check_log_files: true
 multiprocess: false
 mutliprocess_mode: max_usage
@@ -45,7 +44,6 @@ table_format:
 execenv:
   bare:
     env:
-      PRODENV: $PRODENV
       NUMBA_CACHE_DIR: $_/.snakemake/legend-dataflow/venv/cache
       LGDO_BOUNDSCHECK: "false"
       DSPEED_BOUNDSCHECK: "false"
@@ -57,7 +55,6 @@ execenv:
     cmd: apptainer exec
     arg: /data2/public/prodenv/containers/legendexp_legend-base_latest_20241110203225.sif
     env:
-      PRODENV: $PRODENV
       NUMBA_CACHE_DIR: $_/.snakemake/legend-dataflow/venv/cache
       LGDO_BOUNDSCHECK: "false"
       DSPEED_BOUNDSCHECK: "false"
@@ -69,7 +66,6 @@ execenv:
     cmd: shifter
     arg: --image legendexp/legend-base:latest
     env:
-      PRODENV: $PRODENV
       NUMBA_CACHE_DIR: $_/.snakemake/legend-dataflow/venv/cache
       HDF5_USE_FILE_LOCKING: "false"
       LGDO_BOUNDSCHECK: "false"
