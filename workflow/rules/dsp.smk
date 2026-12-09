@@ -7,7 +7,6 @@ from hadesflow.methods.patterns import (
     get_pattern_tier,
     get_pattern_log,
 )
-from legenddataflowscripts.workflow import execenv_pyexe
 
 
 rule build_dsp:
@@ -39,7 +38,7 @@ rule build_dsp:
             "tier_dsp",
         ),
     shell:
-        execenv_pyexe(config, "build-dsp-hades") + "--log {log} "
+        "build-dsp-hades --log {log} "
         "--log-config {params.log_config} "
         "--input {input.raw_file} "
         "--output {output.tier_file} "

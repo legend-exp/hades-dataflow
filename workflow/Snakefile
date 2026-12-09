@@ -10,7 +10,6 @@ import hadesflow.methods.paths as paths
 
 from legenddataflowscripts.workflow import (
     pre_compile_catalog,
-    execenv_pyexe,
     subst_vars_in_snakemake_config,
 )
 from hadesflow.scripts.flow.build_filelist import get_filelist
@@ -61,15 +60,6 @@ localrules:
 
 onstart:
     print("Starting workflow")
-    # import and compile the numba code once, before the jobs run in parallel
-    if not workflow.touch:
-        shell(
-            execenv_pyexe(config, "python")
-            + "-c 'import lgdo, daq2lh5, matplotlib, pygama; "
-            + "from dspeed.processors import *; "
-            + "from lh5.compression import *; "
-            + "from lgdo.types.vovutils import *'"
-        )
 
 
 onsuccess:

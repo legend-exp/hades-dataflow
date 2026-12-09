@@ -4,7 +4,6 @@ from hadesflow.methods.patterns import (
     get_pattern_tier,
     get_pattern_log,
 )
-from legenddataflowscripts.workflow import execenv_pyexe
 
 
 rule build_raw:
@@ -27,7 +26,7 @@ rule build_raw:
             "raw_config",
         ),
     shell:
-        execenv_pyexe(config, "legend-daq2lh5") + " "
+        "legend-daq2lh5 "
         "--out-spec {params.config_file} "
         "{input} "
         "--kwargs " + "'" + '{{"filekey":' + '"{output}"' + "}}'"

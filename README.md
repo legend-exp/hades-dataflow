@@ -7,42 +7,25 @@ based on [Snakemake](https://snakemake.readthedocs.io/). It converts DAQ files
 
 ## Installation
 
-The workflow uses two Python environments:
-
-- the environment that runs Snakemake;
-- the job environment. Every job runs the tier and parameter scripts from
-  `{paths.install}/bin`, where `paths.install` is set in
-  `dataflow-config.yaml` (default `.snakemake/legend-dataflow/venv`).
-
-First install this package in the Snakemake environment:
+The software environment is managed with [pixi](https://pixi.sh). Install
+pixi, then clone this repository:
 
 ```shell
-pip install -e ".[runprod]"   # run the production
-pip install -e ".[dev]"       # development: also tests and pre-commit
-pre-commit install            # development only
+git clone https://github.com/legend-exp/hades-dataflow
+cd hades-dataflow
 ```
 
-This also installs the `dataflow` command. Then create the job environment:
+Pixi installs the environment in `.pixi/` the first time a pixi task runs.
+It contains Snakemake, this package (in editable mode) and the LEGEND software.
+All jobs run in this environment. To load it in your shell, run `pixi shell`.
+
+For development only (not for productions), a plain virtual environment also
+works:
 
 ```shell
-dataflow install dataflow-config.yaml
+uv venv && uv pip install -e ".[dev]"
+pre-commit install
 ```
-
-This creates a virtual environment in `paths.install` and installs this
-repository and its dependencies into it. Options:
-
-- `--editable` (`-e`): install in editable mode, so that changes to the code in
-  `workflow/src` apply to the jobs without reinstalling. Use it for
-  development.
-- `--remove` (`-r`): delete the job environment before installing. Use it to
-  rebuild the environment after a change of the dependencies in
-  `pyproject.toml`.
-- `--system <name>` (`-s`): build the environment inside the execution
-  environment `<name>` (default `bare`, see [Running](#running)). Use the same
-  system as for running the workflow.
-
-With the `bare` system, the job environment uses the Python interpreter that
-runs `dataflow`.
 
 ## Configuration
 
@@ -72,28 +55,27 @@ parameters in `generated/par`, plots in `generated/plt` and logs in
 
 ## Running
 
-```shell
-snakemake --workflow-profile workflow/profiles/default <target>
-```
-
-The `default` profile runs on the local machine with all available cores.
-
-The `execenv` section of `dataflow-config.yaml` defines how the jobs run the
-scripts. There are three execution environments:
-
-- `bare`: directly on the host (used by the `default` profile).
-- `lngs`: inside the LEGEND software container with Apptainer, on the LNGS
-  computing cluster.
-- `nersc`: inside the LEGEND software container with Shifter, at NERSC.
-
-Select one with `--config system=<name>`. Put it after the target, since
-`--config` reads all the arguments that follow it. Build the job environment
-for the same system. For example, at LNGS:
+Run the workflow through the pixi tasks:
 
 ```shell
-dataflow install --system lngs dataflow-config.yaml
-snakemake --workflow-profile workflow/profiles/default <target> --config system=lngs
+pixi run prod <target> [profile]   # produce a target
+pixi run dry <target>              # list the jobs, run nothing
+pixi run touch <target>            # mark existing outputs as up-to-date
 ```
+
+`profile` is a folder in `workflow/profiles` (default `default`, which runs on
+the local machine with all available cores). Pass more Snakemake options after
+`--`:
+
+```shell
+pixi run prod all-char_data-V11947B-hit.gen default -- --cores 8
+```
+
+Before Snakemake starts, the `warmup` task imports the LEGEND software and
+compiles its Numba functions once, so that parallel jobs do not compile the
+same function at the same time. Pixi repeats it only after the environment
+changes. Do not call `snakemake` directly, since that skips the warmup. Use
+`pixi run snakemake [options]` instead.
 
 A target has the form
 
@@ -110,18 +92,44 @@ requested tier. For example:
 
 ```shell
 # everything for one detector, up to the hit tier
-snakemake --workflow-profile workflow/profiles/default all-char_data-V11947B-hit.gen
+pixi run prod all-char_data-V11947B-hit.gen
 
 # one measurement, up to the dsp tier
-snakemake --workflow-profile workflow/profiles/default all-char_data-V06649A-c1-bkg-dsp.gen
+pixi run prod all-char_data-V06649A-c1-bkg-dsp.gen
 ```
 
-Add `-n` to Snakemake for a dry run, which only lists the jobs.
+### Computing clusters
+
+Home directories on computing clusters are often small or slow. Keep the pixi
+installation, its package cache and the environments on a large file system
+(for example `/data1/users/<user>` at LNGS, `$SCRATCH` at NERSC):
+
+```shell
+export SWPREFIX=<large file system>/software
+export PIXI_HOME="$SWPREFIX/pixi"
+export PIXI_CACHE_DIR="$SWPREFIX/cache/pixi"
+export NUMBA_CACHE_DIR="$SWPREFIX/cache/numba"
+```
+
+Then tell pixi to keep the environments there, instead of in `.pixi/` in the
+repository:
+
+```shell
+pixi config set --global detached-environments "$SWPREFIX/pixi/envs"
+```
+
+Pixi does not expand environment variables in its configuration file, so let
+this command write the full path. At NERSC, also disable the HDF5 file locking:
+
+```shell
+export HDF5_USE_FILE_LOCKING=FALSE
+```
 
 ## Tests
 
 ```shell
-pytest
+pixi run -e test test       # all tests
+pixi run -e test test-dry   # only the dry run of one detector
 ```
 
 The dry-run test needs the metadata repository in `inputs/dataprod/config` and

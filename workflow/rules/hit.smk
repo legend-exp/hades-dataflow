@@ -7,7 +7,6 @@ from hadesflow.methods.patterns import (
     get_pattern_tier,
     get_pattern_log,
 )
-from legenddataflowscripts.workflow import execenv_pyexe
 
 
 rule build_hit:
@@ -38,7 +37,7 @@ rule build_hit:
             "tier_hit",
         ),
     shell:
-        execenv_pyexe(config, "build-hit-hades") + "--log {log} "
+        "build-hit-hades --log {log} "
         "--log-config {params.log_config} "
         "--input {input.dsp_file} "
         "--config {params.config_file} "

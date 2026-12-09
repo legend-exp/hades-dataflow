@@ -38,6 +38,20 @@ jobs:
         run: |
           python -m pytest
 
+  unit-tests-pixi:
+    name: Run hades-dataflow unit tests (pixi)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Pixi
+        uses: prefix-dev/setup-pixi@v0.9.3
+        with:
+          environments: test
+      - name: Run unit tests
+        run: |
+          pixi run -e test test
+
   dry-run:
     # secrets are not available to pull requests from forks
     if: github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork
@@ -46,13 +60,10 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-      - name: Set up uv and Python
-        uses: astral-sh/setup-uv@v10.4.2
+      - name: Install Pixi
+        uses: prefix-dev/setup-pixi@v0.9.3
         with:
-          python-version: "3.12"
-          activate-environment: true
-      - name: Get dependencies and install hades-dataflow
-        run: uv pip install '.[test]'
+          environments: test
       - name: Clone hades-dataflow-config
         uses: actions/checkout@v7
         with:
@@ -62,4 +73,4 @@ jobs:
           path: inputs/dataprod/config
       - name: Run the dry run
         run: |
-          python -m pytest tests/test_dag.py
+          pixi run -e test test-dry
