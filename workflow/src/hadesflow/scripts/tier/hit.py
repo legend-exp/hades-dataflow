@@ -27,7 +27,7 @@ def build_hit_hades():
 
     db = Props.read_from(args.config)
     pars = Props.read_from(args.pars)["pars"]
-    Props.add_to(db, pars)
+    db = Props.add_to(db, pars)
 
     settings_dict = Props.read_from(args.settings) if args.settings else {}
 
