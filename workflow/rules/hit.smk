@@ -22,6 +22,11 @@ rule build_hit:
     resources:
         runtime=300,
     params:
+        dsp_file=lambda wildcards, input: ro(input.dsp_file),
+        pars_file=lambda wildcards, input: ro(input.pars_file),
+        tier_file=lambda wildcards, output: scratch(output.tier_file),
+        to_scratch=lambda wildcards, output: to_scratch(output.tier_file),
+        from_scratch=lambda wildcards, output: from_scratch(output.tier_file),
         config_file=lambda wildcards: get_config_files(
             dataflow_configs_texdb,
             wildcards.timestamp,
@@ -37,9 +42,11 @@ rule build_hit:
             "tier_hit",
         ),
     shell:
+        "{params.to_scratch}"
         "build-hit-hades --log {log} "
         "--log-config {params.log_config} "
-        "--input {input.dsp_file} "
+        "--input {params.dsp_file} "
         "--config {params.config_file} "
-        "--pars {input.pars_file} "
-        "--output {output.tier_file} "
+        "--pars {params.pars_file} "
+        "--output {params.tier_file}"
+        "{params.from_scratch}"

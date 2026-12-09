@@ -23,6 +23,11 @@ rule build_dsp:
         runtime=300,
         mem_swap=30,
     params:
+        raw_file=lambda wildcards, input: ro(input.raw_file),
+        pars_file=lambda wildcards, input: ro(input.pars_file),
+        tier_file=lambda wildcards, output: scratch(output.tier_file),
+        to_scratch=lambda wildcards, output: to_scratch(output.tier_file),
+        from_scratch=lambda wildcards, output: from_scratch(output.tier_file),
         config_file=lambda wildcards: get_config_files(
             dataflow_configs_texdb,
             wildcards.timestamp,
@@ -38,9 +43,11 @@ rule build_dsp:
             "tier_dsp",
         ),
     shell:
+        "{params.to_scratch}"
         "build-dsp-hades --log {log} "
         "--log-config {params.log_config} "
-        "--input {input.raw_file} "
-        "--output {output.tier_file} "
+        "--input {params.raw_file} "
+        "--output {params.tier_file} "
         "--processing-chain {params.config_file} "
-        "--database {input.pars_file} "
+        "--database {params.pars_file}"
+        "{params.from_scratch}"

@@ -32,8 +32,10 @@ daq_runs = {
     not config_repo.is_dir(),
     reason="needs hades-dataflow-config cloned in inputs/dataprod/config",
 )
-@pytest.mark.parametrize("raw_outside_cycle", [False, True])
-def test_dry_run_one_detector(tmp_path, raw_outside_cycle):
+@pytest.mark.parametrize(
+    ("raw_outside_cycle", "nersc_io"), [(False, False), (True, False), (False, True)]
+)
+def test_dry_run_one_detector(tmp_path, raw_outside_cycle, nersc_io):
     # dataflow-config.yaml sets all paths relative to its own folder ($_), so
     # its copy puts the whole production in tmp_path. Without
     # hades_metadata_version the workflow leaves the checked out version of
@@ -42,6 +44,9 @@ def test_dry_run_one_detector(tmp_path, raw_outside_cycle):
     del config["hades_metadata_version"]
     if raw_outside_cycle:
         config["paths"]["tier_raw"] = str(tmp_path / "other_cycle/raw")
+    if nersc_io:
+        config["read_only_fs_sub_pattern"] = ["^/global", "/dvs_ro"]
+        config["scratch"] = str(tmp_path / "scratch")
     write_dict(config, tmp_path / "dataflow-config.yaml")
     (tmp_path / "inputs/dataprod").mkdir(parents=True)
     (tmp_path / "inputs/dataprod/config").symlink_to(config_repo)
