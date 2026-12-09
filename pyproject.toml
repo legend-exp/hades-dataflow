@@ -135,7 +135,20 @@ isort.required-imports = ["from __future__ import annotations"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["T20"]
-"noxfile.py" = ["T20"]
+# existing workflow code, to be cleaned up (then remove these ignores)
+"workflow/src/**" = [
+  "DTZ004",   # utcfromtimestamp()
+  "FURB122",  # f.write() in a for loop
+  "I001",     # unsorted imports
+  "I002",     # missing `from __future__ import annotations`
+  "N999",     # module name `FileKey`
+  "PERF102",  # dict iteration
+  "PTH119",   # os.path.basename()
+  "PTH122",   # os.path.splitext()
+  "PTH207",   # glob.glob()
+  "RET505",   # else after return
+  "TRY002",   # raise of bare Exception
+]
 
 
 [project.scripts]
