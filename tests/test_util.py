@@ -92,3 +92,11 @@ def test_processing_filekey():
     assert (key.processing_type, key.tier, key.identifier) == ("par", "dsp", "eopt")
     assert key.processing_step == "par_dsp_eopt"
     assert key.name == "char_data-V11947B-*-th_HS2_top_psa-r001-20230101T123456Z-par_dsp_eopt"
+
+
+def test_filekey_no_match(setup):
+    pattern = get_pattern_tier(setup, "dsp")
+    with pytest.raises(ValueError, match="does not match"):
+        FileKey.get_filekey_from_pattern("/some/other/file.lh5", pattern)
+    with pytest.raises(ValueError, match="does not match"):
+        FileKey.from_string("nonsense")
