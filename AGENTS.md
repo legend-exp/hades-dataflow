@@ -41,6 +41,7 @@
 
 ```bash
 uv venv -p 3.12 && uv pip install -e ".[dev]" && pre-commit install
+dataflow install -e dataflow-config.yaml  # job venv (paths.install), used by all rules
 pytest                  # dry-run test needs inputs/dataprod/config, else skipped
 pre-commit run -a
 snakemake --workflow-profile workflow/profiles/default all-char_data-V11947B-hit.gen
