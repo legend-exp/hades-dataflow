@@ -98,6 +98,7 @@ testpaths = [
 
 [tool.ruff]
 src = ["workflow/src"]
+line-length = 99
 
 [tool.ruff.lint]
 extend-select = [
