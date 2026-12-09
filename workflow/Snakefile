@@ -111,6 +111,11 @@ rule gen_filelist:
     output:
         temp(Path(paths.filelist_path(config)) / "{label}-{tier}.filelist"),
     log:
-        Path(paths.tmp_log_path(config)) / start_time / "filelists" / "{label}-{tier}.log",
+        Path(paths.tmp_log_path(config))
+        / start_time
+        / "filelists"
+        / "{label}-{tier}.log",
+    wildcard_constraints:
+        tier="raw|dsp|hit",
     script:
         "src/hadesflow/scripts/flow/write_filelist.py"
