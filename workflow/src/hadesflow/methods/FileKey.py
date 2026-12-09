@@ -55,7 +55,7 @@ class FileKey(
 ):
     __slots__ = ()
 
-    re_pattern = "(-(?P<experiment>[^-]+)(\\-(?P<detector>[^-]+)(\\-(?P<campaign>[^-]+)(\\-(?P<measurement>[^-]+)(\\-(?P<run>[^-]+)(\\-(?P<timestamp>[^-]+))?)?)?)?)?)$"
+    re_pattern = "(-(?P<experiment>[^-]+)(\\-(?P<detector>[^-]+)(\\-(?P<campaign>[^-]+)(\\-(?P<measurement>[^-]+)(\\-(?P<run>[^-]+)(\\-(?P<timestamp>[^-]+))?)?)?)?)?)?$"
     key_pattern = key_pattern()
 
     @property
@@ -116,8 +116,14 @@ class FileKey(
 
     @classmethod
     def parse_keypart(cls, keypart):
-        keypart_rx = re.compile(cls.re_pattern)
-        d = keypart_rx.match(keypart).groupdict()
+        match = re.match(cls.re_pattern, keypart)
+        if match is None:
+            msg = (
+                f"key {keypart} does not match "
+                "-{experiment}-{detector}-{campaign}-{measurement}-{run}-{timestamp}"
+            )
+            raise ValueError(msg)
+        d = match.groupdict()
         for key in d:
             if d[key] is None:
                 d[key] = "*"
