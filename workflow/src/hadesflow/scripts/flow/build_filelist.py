@@ -43,11 +43,9 @@ def get_keys(
     item_list = []
     for name, item in key.items():
         _item = [item]
-        if name == "run":
-            _item += [convert_to_daq_run(i) for i in _item]
-
-        if isinstance(_item, list):
-            item_list.append(_item)
+        if name == "run" and convert_to_daq_run(item) != item:
+            _item.append(convert_to_daq_run(item))
+        item_list.append(_item)
 
     filekeys = []
     for i in item_list[0]:  # experiment
@@ -61,19 +59,6 @@ def get_keys(
     return filekeys
 
 
-def get_pattern(config, tier):
-    """
-    Helper function to get the search pattern for the given tier,
-    some tiers such as skm need to refer to a different pattern when looking for files
-    as only phy files are taken to skm others are only taken to pet
-    """
-    if tier in ("daq", "daq_compress"):
-        fn_pattern = patt.get_pattern_tier_daq(config, extension="{ext}", check_in_cycle=False)
-    else:
-        fn_pattern = patt.get_pattern_tier(config, tier, check_in_cycle=False)
-    return fn_pattern
-
-
 def build_filelist(
     config,
     filekeys,
@@ -83,57 +68,28 @@ def build_filelist(
 ):
     """
     This function builds the filelist for the given filekeys, search pattern
-    and tier. It will ignore any keys in the ignore_keys list and only include
-    the keys specified in the analysis_runs dict.
+    and tier. It ignores the keys in `ignore_keys`, either a list of keys or a
+    dictionary of lists of keys organized in sections. For the raw tier only
+    the "unprocessable" section is used.
     """
-    # the ignore_keys dictionary organizes keys in sections, gather all the
-    # section contents in a single list
-    if ignore_keys is not None:
-        if tier in ("raw"):
-            ignore_keys = ignore_keys.get("unprocessable", [])
-        else:
-            _ignore_keys = ignore_keys.get("removed", [])
-            _ignore_keys += ignore_keys.get("unprocessable", [])
-            ignore_keys = sorted(_ignore_keys)
-    else:
-        ignore_keys = []
+    if isinstance(ignore_keys, dict):
+        sections = ["unprocessable"] if tier == "raw" else ["removed", "unprocessable"]
+        ignore_keys = [k for section in sections for k in ignore_keys.get(section, [])]
+    ignore_keys = set(ignore_keys or [])
 
-    fn_pattern = get_pattern(config, tier)
+    fn_pattern = patt.get_pattern_tier(config, tier, check_in_cycle=False)
     filenames = []
 
+    if not isinstance(search_pattern, list):
+        search_pattern = [search_pattern]
+
     for key in filekeys:
-        if not isinstance(search_pattern, list):
-            search_pattern = [search_pattern]
-        for _search_pat in search_pattern:
-            if Path(_search_pat).suffix == ".*":
-                search_pat = Path(_search_pat).with_suffix(".{ext}")
-            else:
-                search_pat = _search_pat
-            fn_glob_pattern = key.get_path_from_filekey(search_pat, ext="*")[0]
-            files = glob.glob(fn_glob_pattern)
-
-            for f in files:
+        for search_pat in search_pattern:
+            for f in glob.glob(key.get_path_from_filekey(search_pat)[0]):
                 _key = FileKey.get_filekey_from_pattern(f, search_pat)
-                if _key.name in ignore_keys:
-                    pass
-                else:
-                    if tier == "daq":
-                        filename = FileKey.get_path_from_filekey(
-                            _key, fn_pattern.with_suffix("".join(Path(f).suffixes))
-                        )
-                    elif tier == "daq_compress":
-                        if Path(f).suffix == ".orca":
-                            filename = FileKey.get_path_from_filekey(
-                                _key, fn_pattern.with_suffix(".orca.bz2")
-                            )
-                        else:
-                            filename = FileKey.get_path_from_filekey(
-                                _key, fn_pattern.with_suffix("".join(Path(f).suffixes))
-                            )
-                    else:
-                        filename = FileKey.get_path_from_filekey(_key, fn_pattern)
-
-                    filenames += filename
+                # ignored keys are written like file names, without campaign
+                if _key.get_path_from_filekey(FileKey.key_pattern)[0] not in ignore_keys:
+                    filenames += FileKey.get_path_from_filekey(_key, fn_pattern)
 
     return sorted(filenames)
 
