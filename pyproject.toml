@@ -1,26 +1,9 @@
 [build-system]
 requires = [
-    "setuptools>=61.2",
-    "setuptools_scm[toml]>=7"
+    "setuptools>=77",
+    "setuptools_scm>=8",
 ]
 build-backend = "setuptools.build_meta"
-
-[tool.setuptools]
-include-package-data = true
-zip-safe = false
-license-files = [
-    "LICENSE.md",
-]
-py-modules = []
-
-[tool.setuptools.package-dir]
-"" = "workflow/src"
-
-[tool.setuptools.packages.find]
-where = ["workflow/src"]
-
-[tool.setuptools_scm]
-write_to = "workflow/src/hadesflow/_version.py"
 
 [project]
 name = "hades_dataflow"
@@ -31,17 +14,22 @@ authors = [
 maintainers = [
     {name = "The LEGEND Collaboration"},
 ]
+license = "MIT"
+license-files = ["LICENSE.md"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: MacOS",
     "Operating System :: POSIX",
     "Operating System :: Unix",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering",
 ]
 readme = "README.md"
@@ -58,7 +46,6 @@ dependencies = [
     "legend-lh5io==0.2.6",
     "legend-daq2lh5==1.7.1",
     "legend-dataflow-scripts==0.4.0a4",
-    "pip",
 ]
 
 [project.optional-dependencies]
@@ -80,11 +67,22 @@ dev = [
     "pre-commit",
 ]
 
-[tool.uv.workspace]
-exclude = ["generated", "inputs", "software", "workflow"]
+[project.scripts]
+build-dsp-hades                = "hadesflow.scripts.tier.dsp:build_dsp_hades"
+build-hit-hades                = "hadesflow.scripts.tier.hit:build_hit_hades"
+par-geds-hit-ecal-am           = "hadesflow.scripts.pars.hit.ecal_am:par_geds_hit_ecal_am"
 
-[tool.uv]
-default-groups = []
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.package-dir]
+"" = "workflow/src"
+
+[tool.setuptools.packages.find]
+where = ["workflow/src"]
+
+[tool.setuptools_scm]
+version_file = "workflow/src/hadesflow/_version.py"
 
 [tool.pytest.ini_options]
 minversion = "6.0"
@@ -149,9 +147,3 @@ isort.required-imports = ["from __future__ import annotations"]
   "RET505",   # else after return
   "TRY002",   # raise of bare Exception
 ]
-
-
-[project.scripts]
-build-dsp-hades                = "hadesflow.scripts.tier.dsp:build_dsp_hades"
-build-hit-hades                = "hadesflow.scripts.tier.hit:build_hit_hades"
-par-geds-hit-ecal-am           = "hadesflow.scripts.pars.hit.ecal_am:par_geds_hit_ecal_am"
