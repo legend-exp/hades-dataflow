@@ -5,16 +5,10 @@ This module contains classes to convert between keys and files using the pattern
 import re
 from functools import cache
 from collections import namedtuple
-from pathlib import Path
 
 import snakemake as smk
 
-from .patterns import (
-    get_pattern_tier,
-    key_pattern,
-    processing_pattern,
-)
-from dbetto.time import unix_time
+from .patterns import key_pattern
 from .utils import convert_to_legend_timestamp, convert_to_legend_run
 
 # key_pattern -> key
@@ -62,29 +56,11 @@ class FileKey(
     def name(self):
         return f"{self.experiment}-{self.detector}-{self.campaign}-{self.measurement}-{self.run}-{self.timestamp}"
 
-    @property
-    def key(self):
-        return f"-{self.name}"
-
-    def _list(self):
-        return list(self)
-
-    def items(self):
-        return self._asdict().items()
-
     def __str__(self):
         return self.name
 
     def __repr__(self):
         return self.name
-
-    @classmethod
-    def from_string(cls, key_string):
-        return cls.get_filekey_from_pattern(key_string)
-
-    @classmethod
-    def get_filekey_from_filename(cls, filename):
-        return cls.get_filekey_from_pattern(filename, processing_pattern())
 
     @classmethod
     def get_filekey_from_pattern(cls, filename, pattern=None):
@@ -107,14 +83,6 @@ class FileKey(
         return cls(**d)
 
     @classmethod
-    def unix_time_from_string(cls, value):
-        key_class = cls.from_string(value)
-        return unix_time(key_class.timestamp)
-
-    def get_unix_timestamp(self):
-        return unix_time(self.timestamp)
-
-    @classmethod
     def parse_keypart(cls, keypart):
         match = re.match(cls.re_pattern, keypart)
         if match is None:
@@ -132,68 +100,6 @@ class FileKey(
     def get_path_from_filekey(self, pattern, **kwargs):
         return smk.io.expand(pattern, **self._asdict(), **kwargs)
 
-    # get_path_from_key
     @classmethod
     def get_full_path_from_filename(cls, filename, pattern, path_pattern):
-        return cls.get_path_from_filekey(
-            cls.get_filekey_from_pattern(filename, pattern), path_pattern
-        )
-
-    @staticmethod
-    def tier_files(setup, keys, tier):
-        fn_pattern = get_pattern_tier(setup, tier)
-        files = []
-        for line in keys:
-            tier_filename = FileKey.get_full_path_from_filename(
-                line, FileKey.key_pattern, fn_pattern
-            )
-            files += tier_filename
-        return files
-
-
-class ProcessingFileKey(FileKey):
-    _fields = (*FileKey._fields, "processing_step")
-    key_pattern = processing_pattern()
-
-    def __new__(cls, experiment, detector, campaign, measurement, run, timestamp, processing_step):
-        self = super().__new__(cls, experiment, detector, campaign, measurement, run, timestamp)
-        if "_" in processing_step:
-            splits = processing_step.split("_", 2)
-            self.processing_type = splits[0]
-            self.tier = splits[1]
-            if len(splits) > 2:
-                self.identifier = splits[2]
-            else:
-                self.identifier = None
-        else:
-            self.processing_type = processing_step
-            self.tier = None
-            self.identifier = None
-
-        return self
-
-    def _list(self):
-        return [*super()._list(), self.processing_step]
-
-    def _asdict(self):
-        dic = super()._asdict()
-        dic["processing_step"] = self.processing_step
-        return dic
-
-    @property
-    def processing_step(self):
-        if self.identifier is not None:
-            return f"{self.processing_type}_{self.tier}_{self.identifier}"
-        else:
-            return f"{self.processing_type}_{self.tier}"
-
-    @property
-    def name(self):
-        return f"{super().name}-{self.processing_step}"
-
-    def get_path_from_filekey(self, pattern, **kwargs):
-        if isinstance(pattern, Path):
-            pattern = str(pattern)
-        if not isinstance(pattern, str):
-            pattern = pattern(self.tier, self.identifier)
-        return smk.io.expand(pattern, **self._asdict(), **kwargs)
+        return cls.get_filekey_from_pattern(filename, pattern).get_path_from_filekey(path_pattern)

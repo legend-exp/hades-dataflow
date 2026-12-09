@@ -9,7 +9,7 @@ from hadesflow.methods.utils import (
     convert_to_daq_timestamp,
     convert_to_daq_run,
 )
-from hadesflow.methods.FileKey import ProcessingFileKey
+from hadesflow.methods import FileKey
 from hadesflow.methods.patterns import (
     # par_overwrite_path,
     get_pattern_pars,
@@ -60,7 +60,7 @@ def expand_wildcard_to_file(wildcards, tier):
             f"campaign {wildcards.campaign}, measurement {wildcards.measurement}"
         )
         raise FileNotFoundError(msg)
-    return ProcessingFileKey.get_full_path_from_filename(
+    return FileKey.get_full_path_from_filename(
         files[0], get_pattern_tier(config, "raw", check_in_cycle=False), pattern
     )
 
