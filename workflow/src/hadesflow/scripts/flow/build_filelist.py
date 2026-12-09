@@ -95,8 +95,8 @@ def build_filelist(
 
 
 def get_filelist(wildcards, config, search_pattern, ignore_keys_file=None):
-    # remove the file selection from the keypart
-    keypart = f"-{wildcards.label.split('-', 1)[1]}"
+    # remove the file selection ("all") from the label, keep the key
+    keypart = wildcards.label.removeprefix(wildcards.label.split("-")[0])
     ignore_keys = get_ignored_keys(ignore_keys_file)
     filekeys = get_keys(keypart)
 

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from dbetto.utils import load_dict
@@ -9,6 +10,7 @@ from legenddataflowscripts.workflow import subst_vars
 from hadesflow.methods.patterns import get_pattern_tier
 from hadesflow.scripts.flow.build_filelist import (
     build_filelist,
+    get_filelist,
     get_ignored_keys,
     get_keys,
 )
@@ -72,3 +74,24 @@ def test_build_filelist_ignore_keys_list(setup, tmp_path):
     assert isinstance(ignore, list)
 
     assert len(filelist(setup, "raw", ignore)) == 1
+
+
+@pytest.mark.parametrize(
+    ("label", "n_files"),
+    [
+        ("all", 2),
+        ("all-char_data-V11947B-c1", 2),
+        ("all-char_data-V11947B-c1-bkg", 0),
+    ],
+)
+def test_get_filelist_label(setup, label, n_files):
+    search = get_pattern_tier(setup, "daq", check_in_cycle=False)
+    wildcards = SimpleNamespace(label=label, tier="raw")
+    assert len(get_filelist(wildcards, setup, search)) == n_files
+
+
+def test_get_filelist_label_too_long(setup):
+    search = get_pattern_tier(setup, "daq", check_in_cycle=False)
+    wildcards = SimpleNamespace(label="all-a-b-c-d-e-f-g", tier="raw")
+    with pytest.raises(ValueError, match="does not match"):
+        get_filelist(wildcards, setup, search)

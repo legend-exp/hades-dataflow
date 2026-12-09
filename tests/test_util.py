@@ -61,6 +61,9 @@ def test_filekey():
 
     key = FileKey.parse_keypart("-char_data-V11947B-c1")
     assert key.name == "char_data-V11947B-c1-*-*-*"
+    assert FileKey.parse_keypart("").name == "*-*-*-*-*-*"
+    with pytest.raises(ValueError, match="does not match"):
+        FileKey.parse_keypart("-a-b-c-d-e-f-g")
 
     # file names do not contain the campaign
     key = FileKey.from_string(KEY)
