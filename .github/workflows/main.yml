@@ -38,3 +38,30 @@ jobs:
       - name: Run unit tests
         run: |
           python -m pytest
+
+  dry-run:
+    # secrets are not available to pull requests from forks
+    if: github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork
+    name: Dry run of the production of one detector
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Get dependencies and install hades-dataflow
+        run: |
+          python -m pip install --upgrade pip wheel setuptools
+          python -m pip install --upgrade .[test]
+      - name: Clone hades-dataflow-config
+        uses: actions/checkout@v7
+        with:
+          repository: legend-exp/hades-dataflow-config
+          submodules: recursive
+          token: ${{ secrets.CLONE_LEGEND_METADATA }}
+          path: inputs/dataprod/config
+      - name: Run the dry run
+        run: |
+          python -m pytest tests/test_dag.py

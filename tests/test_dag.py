@@ -1,0 +1,94 @@
+from __future__ import annotations
+
+import contextlib
+import io
+import shutil
+from collections import Counter
+from pathlib import Path
+
+import pytest
+from snakemake import api as smkapi
+
+repo = Path(__file__).parents[1]
+config_repo = repo / "inputs/dataprod/config"
+
+# the first DAQ file of each measurement of detector V11947B, as named in the
+# HADES DAQ directory at NERSC
+daq_runs = {
+    "am_HS1_lat_dlt": "240421T062701",
+    "am_HS1_lat_ssh": "240422T183443",
+    "am_HS1_top_dlt": "240420T151550",
+    "am_HS1_top_ssh": "240421T163956",
+    "am_HS6_top_dlt": "240415T224335",
+    "ba_HS4_top_dlt": "240327T111802",
+    "bkg": "240328T161006",
+    "co_HS5_top_hvs": "240326T114021",
+    "th_HS2_lat_psa": "240326T155213",
+    "th_HS2_top_psa": "240328T104237",
+}
+
+
+@pytest.mark.skipif(
+    not config_repo.is_dir(),
+    reason="needs hades-dataflow-config cloned in inputs/dataprod/config",
+)
+def test_dry_run_one_detector(tmp_path):
+    # dataflow-config.yaml sets all paths relative to its own folder ($_), so
+    # its copy puts the whole production in tmp_path
+    shutil.copy(repo / "dataflow-config.yaml", tmp_path)
+    (tmp_path / "inputs/dataprod").mkdir(parents=True)
+    (tmp_path / "inputs/dataprod/config").symlink_to(config_repo)
+
+    # empty DAQ files, no data is read in a dry run
+    for meas, timestamp in daq_runs.items():
+        path = (
+            tmp_path / f"daq/V11947B/c1/{meas}/char_data-V11947B-{meas}-run0001-{timestamp}.fcio"
+        )
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
+
+    with smkapi.SnakemakeApi(smkapi.OutputSettings(verbose=False)) as api:
+        wf_api = api.workflow(
+            snakefile=repo / "workflow/Snakefile",
+            workdir=tmp_path,
+            config_settings=smkapi.ConfigSettings(
+                configfiles=(tmp_path / "dataflow-config.yaml",), config={"system": "bare"}
+            ),
+            storage_settings=smkapi.StorageSettings(),
+            # no job runs: the cores only have to fit the largest job group
+            resource_settings=smkapi.ResourceSettings(cores=64),
+        )
+        dag = wf_api.dag(
+            dag_settings=smkapi.DAGSettings(targets={"all-char_data-V11947B-hit.gen"})
+        )
+        # the dry-run executor prints every job to stdout
+        with contextlib.redirect_stdout(io.StringIO()):
+            dag.execute_workflow(executor="dryrun")
+        # the public API gives no access to the jobs
+        jobs = Counter(
+            (job.rule.name, dict(job.wildcards).get("measurement"))
+            for job in wf_api._workflow.dag.jobs
+        )
+
+    # one job per DAQ file in each tier, the DSP and hit parameters from the
+    # Th-228 lateral measurement, the Am-241 energy calibration from the Am-241
+    # lateral measurement
+    expected = Counter(
+        [(rule, meas) for rule in ("build_raw", "build_dsp", "build_hit") for meas in daq_runs]
+        + [
+            (rule, "th_HS2_lat_psa")
+            for rule in (
+                "build_pars_dsp_pz_geds",
+                "build_pars_evtsel_geds",
+                "build_pars_dsp_eopt_geds",
+                "par_hit_qc",
+                "build_energy_calibration",
+                "build_aoe_calibration",
+                "build_lq_calibration",
+            )
+        ]
+        + [("par_hit_qc", "am_HS1_lat_dlt"), ("build_energy_calibration_am", "am_HS1_lat_dlt")]
+        + [("gen_filelist", None)] * 4
+        + [("autogen_output", None)]
+    )
+    assert jobs == expected
