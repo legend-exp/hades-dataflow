@@ -57,7 +57,7 @@ def test_filekey():
     assert key.name == "char_data-V11947B-c1-th_HS2_top_psa-r001-20230101T123456Z"
     assert str(key) == key.name
     assert key._list() == list(key)
-    assert key.get_unix_timestamp() == 1672572896.0
+    assert key.get_unix_timestamp() == 1672576496.0
 
     key = FileKey.parse_keypart("-char_data-V11947B-c1")
     assert key.name == "char_data-V11947B-c1-*-*-*"
