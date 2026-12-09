@@ -17,11 +17,6 @@ from legenddataflowscripts.workflow import (
 )
 from hadesflow.scripts.flow.build_filelist import get_filelist
 
-
-envvars:
-    "PRODENV",
-
-
 os.environ["XDG_CACHE_HOME"] = config.get("XDG_CACHE_HOME", ".snakemake/cache")
 
 subst_vars_in_snakemake_config(workflow, config)

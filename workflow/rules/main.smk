@@ -1,10 +1,8 @@
-import os
 from datetime import datetime
 from hadesflow.methods.paths import (
     filelist_path,
     log_path,
     tmp_par_path,
-    pars_path,
     tmp_log_path,
 )
 
@@ -19,9 +17,7 @@ rule autogen_output:
     it is specified with:
     all-(experiment)-(detector)-(campaign)-(measurement)-(run)-(timestamp)-'tier'.gen
     It will run the complete run script which collects all warnings
-    and errors in log files into a final summary file. Also runs the file_db
-    generation on new files as well as generating the json file with channels
-    and fields in each file.
+    and errors in log files into a final summary file.
     """
     input:
         filelist=Path(filelist_path(config)) / "{label}-{tier}.filelist",
@@ -36,9 +32,7 @@ rule autogen_output:
     threads: min(workflow.cores, 64)
     params:
         log_path=tmp_log_path(config),
-        filedb_path=os.path.join(pars_path(config), "filedb"),
         config=lambda wildcards: config,
         basedir=basedir,
-        ignore_keys_file=Path(dataflow_configs) / "ignored_cycles.yaml",
     script:
         "../src/hadesflow/scripts/flow/complete_run.py"
