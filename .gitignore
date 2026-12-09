@@ -15,6 +15,11 @@ software
 *.csv
 workflow/src/hadesflow/_version.py
 
+# pixi environments
+.pixi/*
+!.pixi/config.toml
+pixi.lock
+
 
 # -------------------- github-generated stuff -------------------
 # Byte-compiled / optimized / DLL files

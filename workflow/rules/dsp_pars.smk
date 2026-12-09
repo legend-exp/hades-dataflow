@@ -14,7 +14,6 @@ from hadesflow.methods.patterns import (
     get_pattern_log,
 )
 from hadesflow.methods.paths import filelist_path
-from legenddataflowscripts.workflow import execenv_pyexe
 
 
 rule build_pars_dsp_pz_geds:
@@ -57,7 +56,7 @@ rule build_pars_dsp_pz_geds:
         ),
         raw_table_name="raw",
     shell:
-        execenv_pyexe(config, "par-geds-dsp-pz") + "-p --log {log} "
+        "par-geds-dsp-pz -p --log {log} "
         "--log-config {params.log_config} "
         "--config-file {params.config_file} "
         "--processing-chain {params.processing_chain} "
@@ -108,7 +107,7 @@ rule build_pars_evtsel_geds:
         ),
         raw_table_name="raw",
     shell:
-        execenv_pyexe(config, "par-geds-dsp-evtsel") + "-p --log {log} "
+        "par-geds-dsp-evtsel -p --log {log} "
         "--log-config {params.log_config} "
         "--config-file {params.config_file} "
         "--processing-chain {params.processing_chain} "
@@ -159,7 +158,7 @@ rule build_pars_dsp_eopt_geds:
         ),
         raw_table_name="raw",
     shell:
-        execenv_pyexe(config, "par-geds-dsp-eopt") + "--log {log} "
+        "par-geds-dsp-eopt --log {log} "
         "--log-config {params.log_config} "
         "--config-file {params.config_file} "
         "--processing-chain {params.processing_chain} "

@@ -14,7 +14,6 @@ from hadesflow.methods.patterns import (
     get_pattern_pars,
 )
 from hadesflow.methods.paths import filelist_path
-from legenddataflowscripts.workflow import execenv_pyexe
 
 
 # quality cuts
@@ -50,7 +49,7 @@ rule par_hit_qc:
         ),
         dsp_table_name="dsp",
     shell:
-        execenv_pyexe(config, "par-geds-hit-qc") + "--log {log} "
+        "par-geds-hit-qc --log {log} "
         "--log-config {params.log_config} "
         "--config-file {params.config_file} "
         "--table-name {params.dsp_table_name} "
@@ -101,7 +100,7 @@ rule build_energy_calibration:
         dsp_table_name="dsp",
         det_status="on",
     shell:
-        execenv_pyexe(config, "par-geds-hit-ecal") + "--log {log} "
+        "par-geds-hit-ecal --log {log} "
         "--log-config {params.log_config} "
         "--config-file {params.config_file} "
         "--det-status {params.det_status} "
@@ -159,7 +158,7 @@ rule build_aoe_calibration:
         ),
         dsp_table_name="dsp",
     shell:
-        execenv_pyexe(config, "par-geds-hit-aoe") + "--log {log} "
+        "par-geds-hit-aoe --log {log} "
         "--log-config {params.log_config} "
         "--config-file {params.config_file} "
         "--table-name {params.dsp_table_name} "
@@ -219,7 +218,7 @@ rule build_lq_calibration:
         ),
         dsp_table_name="dsp",
     shell:
-        execenv_pyexe(config, "par-geds-hit-lq") + "--log {log} "
+        "par-geds-hit-lq --log {log} "
         "--log-config {params.log_config} "
         "--config-file {params.config_file} "
         "--table-name {params.dsp_table_name} "
@@ -278,7 +277,7 @@ rule build_energy_calibration_am:
         dsp_table_name="dsp",
         det_status="on",
     shell:
-        execenv_pyexe(config, "par-geds-hit-ecal-am") + "--log {log} "
+        "par-geds-hit-ecal-am --log {log} "
         "--log-config {params.log_config} "
         "--config-file {params.config_file} "
         "--det-status {params.det_status} "

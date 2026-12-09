@@ -56,7 +56,7 @@ def test_dry_run_one_detector(tmp_path):
             snakefile=repo / "workflow/Snakefile",
             workdir=tmp_path,
             config_settings=smkapi.ConfigSettings(
-                configfiles=(tmp_path / "dataflow-config.yaml",), config={"system": "bare"}
+                configfiles=(tmp_path / "dataflow-config.yaml",)
             ),
             storage_settings=smkapi.StorageSettings(),
             # no job runs: the cores only have to fit the largest job group

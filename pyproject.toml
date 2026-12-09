@@ -39,31 +39,29 @@ dynamic = ["version"]
 dependencies = [
     "colorlog",
     "dbetto>=1.4",
-    "pygama==2.7.0a7",
-    "dspeed==2.4.3",
-    "pylegendmeta==1.4.4",
-    "legend-pydataobj==2.0.2",
-    "legend-lh5io==0.2.6",
-    "legend-daq2lh5==1.7.1",
-    "legend-dataflow-scripts==0.4.0a4",
+    "pygama>=2.7.0a7,<2.8",
+    "dspeed>=2.4.3",
+    "pylegendmeta>=1.4.4",
+    "legend-pydataobj>=2.0.2",
+    "legend-lh5io>=0.2.6",
+    "legend-daq2lh5>=1.7.1,<1.8",
+    "legend-dataflow-scripts>=0.4.0a4,<0.5",
+    # execution
+    "gitpython",
+    "pygments",
+    "snakemake>=9.9",
+    "snakemake-logger-plugin-rich>=0.4.2",
+    "snakemake-logger-plugin-snkmt>=0.1.7",
+    "sqlalchemy[asyncio]",
 ]
 
 [project.optional-dependencies]
-# these are needed to run the data production
-runprod = [
-    "pygments",
-    "snakemake==9.9.0",
-    "snakemake-logger-plugin-rich",
-    "snakemake-logger-plugin-snkmt",
-    "sqlalchemy[asyncio]",
-]
 test = [
-    "hades_dataflow[runprod]",
     "pytest>=6",
     "pytest-cov>=3",
 ]
 dev = [
-    "hades_dataflow[runprod,test]",
+    "hades_dataflow[test]",
     "pre-commit",
 ]
 
@@ -83,6 +81,93 @@ where = ["workflow/src"]
 
 [tool.setuptools_scm]
 version_file = "workflow/src/hadesflow/_version.py"
+
+[tool.pixi.workspace]
+channels = ["conda-forge", "bioconda"]
+platforms = ["linux-64"]
+
+# NOTE: non-conda dependencies are installed from PyPI (e.g. legend-dataflow-scripts)
+[tool.pixi.pypi-dependencies]
+hades_dataflow = { path = ".", editable = true }
+
+# FIXME: remove when https://github.com/prefix-dev/pixi/issues/532 is closed
+[tool.pixi.dependencies]
+# hades-dataflow core dependencies
+colorlog = "*"
+dbetto = ">=1.4,<1.5"
+# pygama = "..."  # 2.7 not on conda-forge yet
+dspeed = ">=2.4.3,<2.5"
+pylegendmeta = ">=1.4.4,<1.5"
+legend-pydataobj = ">=2.0.2,<2.1"
+legend-lh5io = ">=0.2.6,<0.3"
+# legend-daq2lh5 = "..."  # not on conda-forge
+# legend-dataflow-scripts = "..."  # not on conda-forge
+
+# compiled dependencies of the packages above that come from PyPI
+awkward = "*"
+h5py = "*"
+hdf5plugin = "*"
+hist = "*"
+iminuit = "*"
+matplotlib = "*"
+numba = "*"
+numpy = "*"
+pandas = "*"
+scikit-learn = "*"
+scipy = "*"
+
+# execution
+gitpython = "*"
+pygments = "*"
+snakemake = ">=9.9,<9.10"
+# snakemake-logger-plugin-rich = "..."  # not on conda-forge
+snakemake-logger-plugin-snkmt = ">=0.1.7"
+sqlalchemy = "*"
+
+# settings for the processing scripts, applied to every job
+[tool.pixi.activation.env]
+LGDO_BOUNDSCHECK = "false"
+DSPEED_BOUNDSCHECK = "false"
+PYGAMA_PARALLEL = "false"
+PYGAMA_FASTMATH = "false"
+TQDM_DISABLE = "true"
+
+[tool.pixi.environments]
+default = { solve-group = "default" }
+test = { features = ["test"], solve-group = "default" }
+
+[tool.pixi.tasks]
+snakemake = { description = "Run Snakemake with arbitrary arguments, after the warmup", cmd = "snakemake", depends-on = ["warmup"] }
+
+[tool.pixi.tasks.prod]
+description = "Produce a target with a workflow profile, after the warmup"
+cmd = "snakemake --logger {{ logger }} --workflow-profile workflow/profiles/{{ profile }} {{ target }}"
+args = [
+  "target",
+  {arg = "profile", default = "default"},
+  {arg = "logger", default = "snkmt rich"},
+]
+depends-on = ["warmup"]
+
+[tool.pixi.tasks.dry]
+description = "List the jobs needed to produce a target, without running them"
+cmd = "snakemake --logger rich --workflow-profile workflow/profiles/default --dry-run {{ target }}"
+args = ["target"]
+
+[tool.pixi.tasks.touch]
+description = "Mark the outputs needed for a target as up-to-date without running jobs"
+cmd = "snakemake --logger rich --workflow-profile workflow/profiles/default --touch {{ target }}"
+args = ["target"]
+
+[tool.pixi.tasks.warmup]
+description = "Fill the Numba cache before parallel jobs start"
+cmd = "python -m hadesflow.warmup && touch .pixi/warmup.stamp"
+outputs = [".pixi/warmup.stamp"]
+
+[tool.pixi.feature.test.tasks]
+test = { description = "Run the tests", cmd = "pytest -vvv" }
+test-dry = { description = "Dry run of the production of one detector (needs inputs/dataprod/config)", cmd = "pytest -vvv tests/test_dag.py" }
+
 
 [tool.pytest.ini_options]
 minversion = "6.0"
