@@ -130,15 +130,16 @@ def get_pattern_plts(setup, tier, name=None):
             / "{detector}"
             / "{campaign}"
             / "{measurement}"
-            / (par_pattern() + f"-plt_{tier}.pkl"),
+            / (par_pattern() + f"-plt_{tier}.pkl")
         )
     else:
         return (
             Path(f"{plts_path(setup)}")
+            / tier
             / "{detector}"
             / "{campaign}"
             / "{measurement}"
-            / (par_pattern() + f"-plt_{tier}_{name}.pkl"),
+            / (par_pattern() + f"-plt_{tier}_{name}.pkl")
         )
 
 
@@ -148,7 +149,7 @@ def get_pattern_log(setup, processing_step, time):
         / time
         / f"{processing_step}"
         / "{campaign}"
-        / (key_pattern() + f"-{processing_step}.log"),
+        / (key_pattern() + f"-{processing_step}.log")
     )
 
 
@@ -158,5 +159,5 @@ def get_pattern_log_par(setup, processing_step, time):
         / time
         / f"{processing_step}"
         / "{campaign}"
-        / (par_pattern() + f"-{processing_step}.log"),
+        / (par_pattern() + f"-{processing_step}.log")
     )

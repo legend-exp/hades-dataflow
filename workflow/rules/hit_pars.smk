@@ -17,7 +17,7 @@ rule par_hit_qc:
         ),
     output:
         qc_file=temp(get_pattern_pars_tmp(config, "hit", "qc")),
-        plot_file=temp(get_pattern_plts(config, "hit", "qc")),
+        plot_file=temp(get_pattern_plts_tmp(config, "hit", "qc")),
     log:
         get_pattern_log_par(config, "pars_hit_qc", time),
     group:
