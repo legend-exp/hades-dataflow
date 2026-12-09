@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import contextlib
 import io
-import shutil
 from collections import Counter
 from pathlib import Path
 
 import pytest
+from dbetto.utils import load_dict, write_dict
 from snakemake import api as smkapi
 
 repo = Path(__file__).parents[1]
@@ -34,8 +34,12 @@ daq_runs = {
 )
 def test_dry_run_one_detector(tmp_path):
     # dataflow-config.yaml sets all paths relative to its own folder ($_), so
-    # its copy puts the whole production in tmp_path
-    shutil.copy(repo / "dataflow-config.yaml", tmp_path)
+    # its copy puts the whole production in tmp_path. Without
+    # hades_metadata_version the workflow leaves the checked out version of
+    # the metadata repository as it is
+    config = load_dict(repo / "dataflow-config.yaml")
+    del config["hades_metadata_version"]
+    write_dict(config, tmp_path / "dataflow-config.yaml")
     (tmp_path / "inputs/dataprod").mkdir(parents=True)
     (tmp_path / "inputs/dataprod/config").symlink_to(config_repo)
 
