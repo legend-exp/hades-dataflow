@@ -13,7 +13,7 @@ import numpy as np
 import pygama.math.distributions as pgf
 import pygama.math.histogram as pgh
 from dbetto.catalog import Props
-from lgdo import lh5
+import lh5
 from matplotlib.colors import LogNorm
 from pygama.math.distributions import nb_poly
 from pygama.pargen.data_cleaning import get_mode_stdev
