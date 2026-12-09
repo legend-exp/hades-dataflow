@@ -8,31 +8,21 @@ from hadesflow.methods.utils import convert_to_daq_run, convert_to_daq_timestamp
 
 
 def get_ignored_keys(ignore_keys_file):
-    """
-    This function reads in the ignore_keys and analysis_runs files and returns the dictionaries
-    """
-    ignore_keys = []
+    """Read the keys to ignore from a JSON/YAML file or a keylist (one key per line, ``#`` starts a comment)."""
+    if ignore_keys_file is None:
+        return []
 
-    if ignore_keys_file is not None:
-        if Path(ignore_keys_file).is_file():
-            if Path(ignore_keys_file).suffix in (".json", ".yaml", ".yml"):
-                ignore_keys = Props.read_from(ignore_keys_file)
-            elif Path(ignore_keys_file).suffix == ".keylist":
-                with Path(ignore_keys_file).open() as f:
-                    ignore_keys = f.read().splitlines()
-                ignore_keys = [  # remove any comments in the keylist
-                    key.split("#")[0].strip() if "#" in key else key.strip() for key in ignore_keys
-                ]
+    path = Path(ignore_keys_file)
+    if not path.is_file():
+        msg = f"no ignore_keys file found: {path}"
+        raise ValueError(msg)
+    if path.suffix in (".json", ".yaml", ".yml"):
+        return Props.read_from(path)
+    if path.suffix == ".keylist":
+        return [line.split("#")[0].strip() for line in path.read_text().splitlines()]
 
-            else:
-                msg = "ignore_keys_file file not in json, yaml or keylist format"
-                raise ValueError(msg)
-
-        else:
-            msg = f"no ignore_keys file found: {ignore_keys_file}"
-            raise ValueError(msg)
-
-    return ignore_keys
+    msg = "ignore_keys_file file not in json, yaml or keylist format"
+    raise ValueError(msg)
 
 
 def get_keys(keypart):
