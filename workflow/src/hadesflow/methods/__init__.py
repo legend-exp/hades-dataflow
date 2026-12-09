@@ -1,6 +1,5 @@
-from .FileKey import FileKey, ProcessingFileKey
+from .FileKey import FileKey
 
 __all__ = [
     "FileKey",
-    "ProcessingFileKey",
 ]
