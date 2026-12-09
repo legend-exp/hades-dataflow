@@ -1,12 +1,15 @@
 """
-This module contains all the patterns needed for the data production
+File name patterns of the data production. The curly brackets are Snakemake
+wildcards.
 """
 
 from __future__ import annotations
+
 from pathlib import Path
 
 from .paths import (
     get_pars_path,
+    get_tier_path,
     pars_path,
     plts_path,
     tier_daq_path,
@@ -14,7 +17,6 @@ from .paths import (
     tmp_log_path,
     tmp_par_path,
     tmp_plts_path,
-    get_tier_path,
 )
 
 
@@ -26,13 +28,15 @@ def processing_pattern():
     return key_pattern() + "-{processing_step}"
 
 
-def par_pattern():
-    return key_pattern()
+def _file_name(kind, tier, name, extension):
+    """File name ``{key}-{kind}_{tier}[_{name}].{extension}``."""
+    suffix = f"{tier}_{name}" if name is not None else tier
+    return f"{key_pattern()}-{kind}_{suffix}.{extension}"
 
 
 def get_pattern_tier_daq(setup):
     return (
-        Path(f"{tier_daq_path(setup)}")
+        Path(tier_daq_path(setup))
         / "{detector}"
         / "{campaign}"
         / "{measurement}"
@@ -41,123 +45,62 @@ def get_pattern_tier_daq(setup):
 
 
 def get_pattern_tier(setup, tier, check_in_cycle=True):
-    if tier == "daq":
-        file_pattern = get_pattern_tier_daq(setup)
-    elif tier in ["raw", "dsp", "hit"]:
-        file_pattern = (
-            Path(f"{get_tier_path(setup, tier)}")
-            / "{detector}"
-            / "{campaign}"
-            / "{measurement}"
-            / (key_pattern() + f"-tier_{tier}.lh5")
-        )
-    else:
-        msg = "invalid tier"
-        raise Exception(msg)
+    """Pattern of the files of a tier (``daq``, ``raw``, ``dsp`` or ``hit``).
 
-    if tier_path(setup) not in str(file_pattern) and check_in_cycle is True:
-        return "/tmp/{campaign}/" + key_pattern() + f"-tier_{tier}.lh5"
-    else:
-        return file_pattern
+    With `check_in_cycle`, a ``raw``, ``dsp`` or ``hit`` folder outside
+    ``paths.tier`` gives a pattern in ``/tmp/{campaign}``.
+    """
+    if tier == "daq":
+        return get_pattern_tier_daq(setup)
+    folder = get_tier_path(setup, tier)
+    file_name = key_pattern() + f"-tier_{tier}.lh5"
+    if check_in_cycle and tier_path(setup) not in folder:
+        return Path("/tmp/{campaign}") / file_name
+    return Path(folder) / "{detector}" / "{campaign}" / "{measurement}" / file_name
 
 
 def get_pattern_pars(setup, tier, name=None, extension="yaml", check_in_cycle=True):
-    if tier in ["dsp", "hit"]:
-        if name is not None:
-            file_pattern = (
-                Path(get_pars_path(setup, tier))
-                / "{detector}"
-                / "{campaign}"
-                / "{measurement}"
-                / (par_pattern() + f"-par_{tier}_{name}.{extension}")
-            )
-        else:
-            file_pattern = (
-                Path(get_pars_path(setup, tier))
-                / "{detector}"
-                / "{campaign}"
-                / "{measurement}"
-                / (par_pattern() + f"-par_{tier}.{extension}")
-            )
-    else:
-        msg = "invalid tier"
-        raise Exception(msg)
+    """Pattern of the final parameter files of a tier (``dsp`` or ``hit``).
 
-    if pars_path(setup) not in str(file_pattern) and check_in_cycle is True:
-        if name is None:
-            return "/tmp/{campaign}/" + par_pattern() + f"-par_{tier}.{extension}"
-        else:
-            return "/tmp/{campaign}/" + par_pattern() + f"-par_{tier}_{name}.{extension}"
-    else:
-        return file_pattern
+    With `check_in_cycle`, a parameter folder outside ``paths.par`` gives a
+    pattern in ``/tmp/{campaign}``.
+    """
+    folder = get_pars_path(setup, tier)
+    file_name = _file_name("par", tier, name, extension)
+    if check_in_cycle and pars_path(setup) not in folder:
+        return Path("/tmp/{campaign}") / file_name
+    return Path(folder) / "{detector}" / "{campaign}" / "{measurement}" / file_name
 
 
 def get_pattern_pars_tmp(setup, tier, name=None, extension="yaml"):
-    if name is None:
-        return (
-            Path(f"{tmp_par_path(setup)}")
-            / "{campaign}"
-            / (par_pattern() + f"-par_{tier}.{extension}")
-        )
-    else:
-        return (
-            Path(f"{tmp_par_path(setup)}")
-            / "{campaign}"
-            / (par_pattern() + f"-par_{tier}_{name}.{extension}")
-        )
+    return Path(tmp_par_path(setup)) / "{campaign}" / _file_name("par", tier, name, extension)
 
 
 def get_pattern_plts_tmp(setup, tier, name=None, extension="pkl"):
-    if name is None:
-        return (
-            Path(f"{tmp_plts_path(setup)}")
-            / "{campaign}"
-            / (par_pattern() + f"-plt_{tier}.{extension}")
-        )
-    else:
-        return (
-            Path(f"{tmp_plts_path(setup)}")
-            / "{campaign}"
-            / (par_pattern() + f"-plt_{tier}_{name}.{extension}")
-        )
+    return Path(tmp_plts_path(setup)) / "{campaign}" / _file_name("plt", tier, name, extension)
 
 
 def get_pattern_plts(setup, tier, name=None):
-    if name is None:
-        return (
-            Path(f"{plts_path(setup)}")
-            / tier
-            / "{detector}"
-            / "{campaign}"
-            / "{measurement}"
-            / (par_pattern() + f"-plt_{tier}.pkl")
-        )
-    else:
-        return (
-            Path(f"{plts_path(setup)}")
-            / tier
-            / "{detector}"
-            / "{campaign}"
-            / "{measurement}"
-            / (par_pattern() + f"-plt_{tier}_{name}.pkl")
-        )
-
-
-def get_pattern_log(setup, processing_step, time):
     return (
-        Path(f"{tmp_log_path(setup)}")
-        / time
-        / f"{processing_step}"
+        Path(plts_path(setup))
+        / tier
+        / "{detector}"
         / "{campaign}"
-        / (key_pattern() + f"-{processing_step}.log")
+        / "{measurement}"
+        / _file_name("plt", tier, name, "pkl")
     )
 
 
-def get_pattern_log_par(setup, processing_step, time):
+def get_pattern_log(setup, processing_step, start_time):
+    """Pattern of the log files of a processing step.
+
+    `start_time` is the start time of the workflow, all logs of one workflow
+    run go in the same folder.
+    """
     return (
-        Path(f"{tmp_log_path(setup)}")
-        / time
-        / f"{processing_step}"
+        Path(tmp_log_path(setup))
+        / start_time
+        / processing_step
         / "{campaign}"
-        / (par_pattern() + f"-{processing_step}.log")
+        / (key_pattern() + f"-{processing_step}.log")
     )

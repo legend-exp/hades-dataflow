@@ -1,3 +1,8 @@
+"""Accessors to the ``paths`` section of the dataflow configuration."""
+
+from __future__ import annotations
+
+
 def tier_daq_path(setup):
     return setup["paths"]["tier_daq"]
 
@@ -6,76 +11,32 @@ def tier_path(setup):
     return setup["paths"]["tier"]
 
 
-def tier_tcm_path(setup):
-    return setup["paths"]["tier_tcm"]
-
-
-def tier_raw_path(setup):
-    return setup["paths"]["tier_raw"]
-
-
 def tier_dsp_path(setup):
     return setup["paths"]["tier_dsp"]
 
 
-def tier_hit_path(setup):
-    return setup["paths"]["tier_hit"]
-
-
 def get_tier_path(setup, tier):
-    if tier == "raw":
-        return tier_raw_path(setup)
-    elif tier == "dsp":
-        return tier_dsp_path(setup)
-    elif tier == "hit":
-        return tier_hit_path(setup)
-    else:
-        msg = f"no tier matching:{tier}"
+    """Folder of the ``raw``, ``dsp`` or ``hit`` tier."""
+    if tier not in ("raw", "dsp", "hit"):
+        msg = f"no tier matching: {tier}"
         raise ValueError(msg)
+    return setup["paths"][f"tier_{tier}"]
 
 
-def config_path(setup):
-    return setup["paths"]["config"]
-
-
-def chan_map_path(setup):
-    return setup["paths"]["chan_map"]
-
-
-def metadata_path(setup):
-    return setup["paths"]["metadata"]
-
-
-def detector_db_path(setup):
-    return setup["paths"]["detector_db"]
-
-
-def par_raw_path(setup):
-    return setup["paths"]["par_raw"]
-
-
-def par_dsp_path(setup):
-    return setup["paths"]["par_dsp"]
-
-
-def par_hit_path(setup):
-    return setup["paths"]["par_hit"]
+def get_pars_path(setup, tier):
+    """Folder of the ``dsp`` or ``hit`` parameters."""
+    if tier not in ("dsp", "hit"):
+        msg = f"no parameter tier matching: {tier}"
+        raise ValueError(msg)
+    return setup["paths"][f"par_{tier}"]
 
 
 def pars_path(setup):
     return setup["paths"]["par"]
 
 
-def get_pars_path(setup, tier):
-    if tier == "raw":
-        return par_raw_path(setup)
-    elif tier == "dsp":
-        return par_dsp_path(setup)
-    elif tier == "hit":
-        return par_hit_path(setup)
-    else:
-        msg = f"no tier matching:{tier}"
-        raise ValueError(msg)
+def config_path(setup):
+    return setup["paths"]["config"]
 
 
 def tmp_par_path(setup):
@@ -88,10 +49,6 @@ def tmp_plts_path(setup):
 
 def plts_path(setup):
     return setup["paths"]["plt"]
-
-
-def par_overwrite_path(setup):
-    return setup["paths"]["par_overwrite"]
 
 
 def log_path(setup):

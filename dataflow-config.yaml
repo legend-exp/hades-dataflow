@@ -8,11 +8,8 @@ check_log_files: true
 
 # all paths are relative to this file by default
 paths:
-  # metadata and configuration
-  metadata: $_/inputs
+  # processing metadata (hades-dataflow-config)
   config: $_/inputs/dataprod/config
-  par_overwrite: $_/inputs/dataprod/overrides
-  detector_db: $_/inputs/hardware/detectors
 
   # data: DAQ files are inputs, everything else is produced by the workflow
   tier: $_/generated/tier
@@ -23,7 +20,6 @@ paths:
 
   # calibration and processing parameters
   par: $_/generated/par
-  par_raw: $_/generated/par/raw
   par_dsp: $_/generated/par/dsp
   par_hit: $_/generated/par/hit
 
