@@ -45,9 +45,24 @@ parameters in `generated/par`, plots in `generated/plt` and logs in
 snakemake --workflow-profile workflow/profiles/default <target>
 ```
 
-The `default` profile runs on the local machine with all available cores. The
-`lngs` profile is for the LNGS computing cluster (90 cores, runs the tools in
-the site container).
+The `default` profile runs on the local machine with all available cores.
+
+The `execenv` section of `dataflow-config.yaml` defines how the jobs run the
+scripts. There are three execution environments:
+
+- `bare`: directly on the host (used by the `default` profile).
+- `lngs`: inside the LEGEND software container with Apptainer, on the LNGS
+  computing cluster.
+- `nersc`: inside the LEGEND software container with Shifter, at NERSC.
+
+Select one with `--config system=<name>`. Put it after the target, since
+`--config` reads all the arguments that follow it. Build the job environment
+for the same system. For example, at LNGS:
+
+```shell
+dataflow install --system lngs dataflow-config.yaml
+snakemake --workflow-profile workflow/profiles/default <target> --config system=lngs
+```
 
 A target has the form
 
