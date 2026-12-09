@@ -110,7 +110,7 @@ def get_par_file(wildcards, tier):
 def get_config_files(config_db, timestamp, measurement, channel, rule_name, field):
     if isinstance(config_db, (str, Path)):
         config_db = TextDB(config_db, lazy=True)
-    rule_dict = config_db.valid_for(timestamp, system=measurement)["snakemake_rules"][
+    rule_dict = config_db.valid_for(timestamp, category=measurement)["snakemake_rules"][
         rule_name
     ]["inputs"][field]
 
@@ -122,7 +122,7 @@ def get_log_config(config_db, timestamp, measurement, rule_name):
         config_db = TextDB(config_db, lazy=True)
     return ancient(
         ro(
-            config_db.valid_for(timestamp, system=measurement)["snakemake_rules"][
+            config_db.valid_for(timestamp, category=measurement)["snakemake_rules"][
                 rule_name
             ]["options"]["logging"]
         )
