@@ -9,14 +9,20 @@ from hadesflow.methods.patterns import (
 rule build_raw:
     """Convert a DAQ file to a raw tier file."""
     input:
-        get_daq_file,
+        daq_file=get_daq_file,
     output:
-        protected(get_pattern_tier(config, "raw", check_in_cycle=check_in_cycle)),
+        tier_file=protected(
+            get_pattern_tier(config, "raw", check_in_cycle=check_in_cycle)
+        ),
     log:
         get_pattern_log(config, "tier_raw", start_time),
     group:
         "tier-raw"
     params:
+        daq_file=lambda wildcards, input: ro(input.daq_file),
+        tier_file=lambda wildcards, output: scratch(output.tier_file),
+        to_scratch=lambda wildcards, output: to_scratch(output.tier_file),
+        from_scratch=lambda wildcards, output: from_scratch(output.tier_file),
         config_file=lambda wildcards: get_config_files(
             dataflow_configs_texdb,
             wildcards.timestamp,
@@ -26,8 +32,10 @@ rule build_raw:
             "raw_config",
         ),
     shell:
+        "{params.to_scratch}"
         "legend-daq2lh5 "
         "--out-spec {params.config_file} "
-        "{input} "
-        "--kwargs " + "'" + '{{"filekey":' + '"{output}"' + "}}'"
+        "{params.daq_file} "
+        "--kwargs " + "'" + '{{"filekey":' + '"{params.tier_file}"' + "}}'"
         " > {log} 2>&1"
+        "{params.from_scratch}"

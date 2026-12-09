@@ -125,6 +125,20 @@ this command write the full path. At NERSC, also disable the HDF5 file locking:
 export HDF5_USE_FILE_LOCKING=FALSE
 ```
 
+The I/O of the Community File System (CFS) at NERSC is slow. Two settings in
+`dataflow-config.yaml` make the tier jobs (`raw`, `dsp`, `hit`) faster:
+
+```yaml
+read_only_fs_sub_pattern: ["^/global", "/dvs_ro"]
+scratch: $SCRATCH/hades-dataflow
+```
+
+The first makes the jobs read their inputs through `/dvs_ro`, the faster
+read-only mount of `/global`. The second makes them write the tier files in
+`$SCRATCH/hades-dataflow/{start time of the workflow}/` and copy them to their
+final place at the end of the job. Files of failed jobs stay on scratch: delete
+these folders once the workflow is done.
+
 ## Tests
 
 ```shell

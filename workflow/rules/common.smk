@@ -16,12 +16,32 @@ from hadesflow.methods.patterns import (
     get_pattern_tier_daq,
     get_pattern_tier,
 )
+from hadesflow.methods.scratch import (
+    copy_from_scratch,
+    mkdir_on_scratch,
+    on_scratch,
+)
 from hadesflow.scripts.flow.build_filelist import get_filelist_full_wildcards
 from legenddataflowscripts.workflow import as_ro
 
 
 def ro(path):
     return as_ro(config, path)
+
+
+def scratch(path):
+    """Path where a job writes `path`: on scratch if ``config.scratch`` is set."""
+    return on_scratch(config, path, start_time)
+
+
+def to_scratch(path):
+    """Shell command that creates the scratch folder of `path` (or nothing)."""
+    return mkdir_on_scratch(config, path, start_time)
+
+
+def from_scratch(path):
+    """Shell commands that copy `path` from scratch to its place (or nothing)."""
+    return copy_from_scratch(config, path, start_time)
 
 
 def get_search_pattern(tier):
