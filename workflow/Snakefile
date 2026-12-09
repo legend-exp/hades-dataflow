@@ -1,6 +1,5 @@
 from pathlib import Path
 import os
-import glob
 from datetime import UTC, datetime
 
 from dbetto import AttrsDict
@@ -8,11 +7,10 @@ from dbetto import AttrsDict
 from git import Repo
 
 import hadesflow.methods.paths as paths
-from hadesflow.methods.patterns import get_pattern_tier, get_pattern_tier_daq
 
 from legenddataflowscripts.workflow import (
     pre_compile_catalog,
-    execenv,
+    execenv_pyexe,
     subst_vars_in_snakemake_config,
 )
 from hadesflow.scripts.flow.build_filelist import get_filelist
@@ -24,7 +22,6 @@ config = AttrsDict(config)
 
 check_in_cycle = True
 dataflow_configs = paths.config_path(config)
-basedir = workflow.basedir
 
 # NOTE: this will attempt a clone of hades-metadata, if the directory does not exist
 if not Path(dataflow_configs).exists() or not any(Path(dataflow_configs).iterdir()):
@@ -43,14 +40,9 @@ dataflow_configs_texdb = pre_compile_catalog(Path(dataflow_configs))
 
 wildcard_constraints:
     experiment=r"\w+",
-    # detector=r"p\d{2}",
-    # measurement=r"\w{3}",
     campaign=r"c\d+",
     run=r"r\d{3}",
     timestamp=r"\d{8}T\d{6}Z",
-
-
-check_in_cycle = True
 
 
 include: "rules/common.smk"
@@ -69,38 +61,28 @@ localrules:
 
 onstart:
     print("Starting workflow")
+    # import and compile the numba code once, before the jobs run in parallel
     if not workflow.touch:
         shell(
-            execenv.execenv_pyexe(config, "python")
-            + "-c 'import lgdo, daq2lh5, matplotlib, pygama'"
-        )
-        shell(
-            execenv.execenv_pyexe(config, "python")
-            + "-c 'from dspeed.processors import *'"
-        )
-        shell(
-            execenv.execenv_pyexe(config, "python")
-            + "-c 'from lh5.compression import *'"
-        )
-        shell(
-            execenv.execenv_pyexe(config, "python")
-            + "-c 'from lgdo.types.vovutils import *'"
+            execenv_pyexe(config, "python")
+            + "-c 'import lgdo, daq2lh5, matplotlib, pygama; "
+            + "from dspeed.processors import *; "
+            + "from lh5.compression import *; "
+            + "from lgdo.types.vovutils import *'"
         )
 
 
 onsuccess:
     print("Workflow finished, no error")
     shell("rm *.gen || true")
-    # shell(f"rm {filelist_path(setup)}/* || true")
 
 
-# Placeholder, can email or maybe put message in slack
 onerror:
     print("An error occurred :( ")
 
 
 rule gen_filelist:
-    """Generate file list."""
+    """Write the list of tier files that match a target label."""
     input:
         lambda wildcards: get_filelist(
             wildcards,

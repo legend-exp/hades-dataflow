@@ -1,15 +1,13 @@
 """
-Snakemake rules for processing hit tier. This is done in 4 steps:
-- extraction of calibration curves(s) for each channel from cal data
-- extraction of psd calibration parameters for each channel from cal data
-- combining of all channels into single pars files with associated plot and results files
-- running build hit over all channels using par file
+Snakemake rule for the hit tier: computes the hit quantities of each dsp file,
+with the hit parameters (calibrations) of the detector.
 """
 
 from hadesflow.methods.patterns import (
     get_pattern_tier,
     get_pattern_log,
 )
+from legenddataflowscripts.workflow import execenv_pyexe
 
 
 rule build_hit:
@@ -43,6 +41,6 @@ rule build_hit:
         execenv_pyexe(config, "build-hit-hades") + "--log {log} "
         "--log-config {params.log_config} "
         "--input {input.dsp_file} "
-        "--config {params.config_file}  "
+        "--config {params.config_file} "
         "--pars {input.pars_file} "
         "--output {output.tier_file} "

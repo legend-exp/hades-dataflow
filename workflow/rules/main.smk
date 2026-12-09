@@ -1,33 +1,26 @@
 from hadesflow.methods.paths import (
     filelist_path,
     log_path,
-    tmp_par_path,
     tmp_log_path,
 )
 
 
-# Create "{label}-{tier}.gen", based on "{label}.keylist" via
-# "{label}-{tier}.filelist". Will implicitly trigger creation of all files
-# in "{label}-{tier}.filelist".
-# Example: "all-char_data[-{detector}[-{campaign}[-{measurement}[-{run}[-{timestamp}]]]]]-{tier}.gen":
 rule autogen_output:
-    """
-    This is the main rule for running the data production,
-    it is specified with:
-    all-(experiment)-(detector)-(campaign)-(measurement)-(run)-(timestamp)-'tier'.gen
-    It will run the complete run script which collects all warnings
-    and errors in log files into a final summary file.
+    """Main target of the data production.
+
+    `all-{experiment}[-{detector}[-{campaign}[-{measurement}[-{run}[-{timestamp}]]]]]-{tier}.gen`
+    asks for all files of the tier in "{label}-{tier}.filelist". Once they
+    exist, the errors and warnings of all log files are collected in a
+    summary file.
     """
     input:
         filelist=Path(filelist_path(config)) / "{label}-{tier}.filelist",
     output:
         gen_output="{label}-{tier}.gen",
-        summary_log=f"{log_path(config)}/summary-" + "{label}-{tier}" + f"-{start_time}.log",
-        warning_log=f"{log_path(config)}/warning-" + "{label}-{tier}" + f"-{start_time}.log",
-    threads: min(workflow.cores, 64)
+        summary_log=f"{log_path(config)}/summary-{{label}}-{{tier}}-{start_time}.log",
+        warning_log=f"{log_path(config)}/warning-{{label}}-{{tier}}-{start_time}.log",
     params:
         log_path=tmp_log_path(config),
-        config=lambda wildcards: config,
-        basedir=basedir,
+        config=config,
     script:
         "../src/hadesflow/scripts/flow/complete_run.py"

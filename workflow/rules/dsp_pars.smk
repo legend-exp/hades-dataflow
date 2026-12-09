@@ -1,7 +1,9 @@
 """
-Snakemake rules for building dsp pars for HPGes, before running build_dsp()
-- extraction of pole zero constant(s) for each channel from cal data
-- extraction of energy filter parameters and charge trapping correction for each channel from cal data
+Snakemake rules for the dsp parameters of the HPGe detectors, from the raw
+files of a Th-228 measurement:
+- decay constant of the pulses, for the pole-zero correction
+- selection of the events in the calibration peaks
+- optimization of the energy filters on these events
 """
 
 from hadesflow.methods.patterns import (
@@ -10,14 +12,8 @@ from hadesflow.methods.patterns import (
     get_pattern_pars,
     get_pattern_plts,
     get_pattern_log,
-    get_pattern_tier,
-    get_pattern_log,
-    get_pattern_pars,
 )
-from hadesflow.methods.paths import (
-    filelist_path,
-    config_path,
-)
+from hadesflow.methods.paths import filelist_path
 from legenddataflowscripts.workflow import execenv_pyexe
 
 
@@ -60,7 +56,6 @@ rule build_pars_dsp_pz_geds:
             "pars_dsp_tau",
         ),
         raw_table_name="raw",
-        configs=config_path(config),
     shell:
         execenv_pyexe(config, "par-geds-dsp-pz") + "-p --log {log} "
         "--log-config {params.log_config} "
@@ -74,9 +69,9 @@ rule build_pars_dsp_pz_geds:
 
 rule build_pars_evtsel_geds:
     input:
-        files=os.path.join(
-            filelist_path(config),
-            "all-{experiment}-{detector}-{campaign}-{measurement}-{run}-raw.filelist",
+        files=(
+            Path(filelist_path(config))
+            / "all-{experiment}-{detector}-{campaign}-{measurement}-{run}-raw.filelist"
         ),
         database=rules.build_pars_dsp_pz_geds.output.decay_const,
     output:
@@ -123,7 +118,7 @@ rule build_pars_evtsel_geds:
         "--raw-filelist {input.files}"
 
 
-# This rule builds the optimal energy filter parameters for the dsp using calibration dsp files
+# optimization of the energy filters on the events in the calibration peaks
 rule build_pars_dsp_eopt_geds:
     input:
         peak_file=rules.build_pars_evtsel_geds.output.peak_file,
