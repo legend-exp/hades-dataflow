@@ -1,4 +1,3 @@
-from datetime import UTC, datetime
 from hadesflow.methods.paths import (
     filelist_path,
     log_path,
@@ -23,12 +22,8 @@ rule autogen_output:
         filelist=Path(filelist_path(config)) / "{label}-{tier}.filelist",
     output:
         gen_output="{label}-{tier}.gen",
-        summary_log=f"{log_path(config)}/summary-"
-        + "{label}-{tier}"
-        + f"-{datetime.strftime(datetime.now(UTC), '%Y%m%dT%H%M%SZ')}.log",
-        warning_log=f"{log_path(config)}/warning-"
-        + "{label}-{tier}"
-        + f"-{datetime.strftime(datetime.now(UTC), '%Y%m%dT%H%M%SZ')}.log",
+        summary_log=f"{log_path(config)}/summary-" + "{label}-{tier}" + f"-{start_time}.log",
+        warning_log=f"{log_path(config)}/warning-" + "{label}-{tier}" + f"-{start_time}.log",
     threads: min(workflow.cores, 64)
     params:
         log_path=tmp_log_path(config),

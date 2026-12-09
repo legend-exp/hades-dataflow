@@ -25,7 +25,7 @@ rule build_dsp:
     output:
         tier_file=get_pattern_tier(config, "dsp", check_in_cycle=check_in_cycle),
     log:
-        get_pattern_log(config, "tier_dsp", time),
+        get_pattern_log(config, "tier_dsp", start_time),
     group:
         "tier-dsp"
     resources:
