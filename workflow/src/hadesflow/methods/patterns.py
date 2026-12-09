@@ -24,10 +24,6 @@ def key_pattern():
     return "{experiment}-{detector}-{measurement}-{run}-{timestamp}"
 
 
-def processing_pattern():
-    return key_pattern() + "-{processing_step}"
-
-
 def _file_name(kind, tier, name, extension):
     """File name ``{key}-{kind}_{tier}[_{name}].{extension}``."""
     suffix = f"{tier}_{name}" if name is not None else tier

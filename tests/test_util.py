@@ -7,7 +7,7 @@ from dbetto.utils import load_dict
 from legenddataflowscripts.workflow import subst_vars
 
 from hadesflow.methods import FileKey
-from hadesflow.methods.paths import par_dsp_path, tier_dsp_path, tier_path
+from hadesflow.methods.paths import get_pars_path, tier_dsp_path, tier_path
 from hadesflow.methods.patterns import get_pattern_pars, get_pattern_tier
 from hadesflow.methods.utils import (
     convert_to_daq_run,
@@ -88,7 +88,9 @@ def test_full_path_from_filename(setup):
     key = FileKey("char_data", "V11947B", "c1", "th_HS2_top_psa", "r001", "20230101T123456Z")
     raw_file = key.get_path_from_filekey(raw)[0]
     par_files = FileKey.get_full_path_from_filename(raw_file, raw, get_pattern_pars(setup, "dsp"))
-    assert par_files == [f"{par_dsp_path(setup)}/V11947B/c1/th_HS2_top_psa/{KEY}-par_dsp.yaml"]
+    assert par_files == [
+        f"{get_pars_path(setup, 'dsp')}/V11947B/c1/th_HS2_top_psa/{KEY}-par_dsp.yaml"
+    ]
 
 
 def test_filekey_no_match(setup):
