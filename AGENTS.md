@@ -31,7 +31,7 @@
 ## Keys and targets
 
 - File key: `{experiment}-{detector}-{campaign}-{measurement}-{run}-{timestamp}`
-  (`methods/FileKey.py`). The experiment is `char_data`.
+  (`methods/filekey.py`). The experiment is `char_data`.
 - DAQ file: `daq/{detector}/{campaign}/{measurement}/{experiment}-{detector}-{measurement}-run0001-{YYMMDDTHHMMSS}.fcio`
   (no campaign in the file name, `r001` in keys is `run0001` on disk).
 - Target: `all[-{experiment}[-{detector}[-{campaign}[-{measurement}[-{run}[-{timestamp}]]]]]]-{tier}.gen`,

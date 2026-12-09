@@ -15,5 +15,4 @@ print(message, end="")
 Path(snakemake.log[0]).write_text(message)
 
 with Path(snakemake.output[0]).open("w") as f:
-    for fn in snakemake.input:
-        f.write(f"{fn}\n")
+    f.writelines(f"{fn}\n" for fn in snakemake.input)

@@ -7,24 +7,23 @@ import warnings
 from datetime import UTC, datetime
 from pathlib import Path
 
+import lh5
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
 import pygama.math.distributions as pgf
 import pygama.math.histogram as pgh
 from dbetto.catalog import Props
-import lh5
+from legenddataflowscripts.utils import (
+    build_log,
+    convert_dict_np_to_float,
+)
 from matplotlib.colors import LogNorm
 from pygama.math.distributions import nb_poly
 from pygama.pargen.data_cleaning import get_mode_stdev
 from pygama.pargen.energy_cal import FWHMLinear, FWHMQuadratic, HPGeCalibration
 from pygama.pargen.utils import load_data
 from scipy.stats import binned_statistic
-
-from legenddataflowscripts.utils import (
-    build_log,
-    convert_dict_np_to_float,
-)
 
 mpl.use("agg")
 
@@ -302,7 +301,7 @@ def get_results_dict(ecal_class):
 
     pk_dict = results_dict["peak_parameters"]
 
-    for _, dic in pk_dict.items():
+    for dic in pk_dict.values():
         dic["function"] = dic["function"].name
         dic["parameters"] = dic["parameters"].to_dict()
         dic["uncertainties"] = dic["uncertainties"].to_dict()

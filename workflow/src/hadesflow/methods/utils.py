@@ -3,6 +3,8 @@ Conversions of run and timestamp between keys (r001, 20240328T161006Z) and
 DAQ file names (run0001, 240328T161006).
 """
 
+from __future__ import annotations
+
 import re
 from datetime import datetime
 
