@@ -93,19 +93,18 @@ class FileKey(
         if match is None:
             msg = f"file name {filename} does not match the pattern {pattern}"
             raise ValueError(msg)
-        else:
-            d = match.groupdict()
-            for entry in list(d):
-                if entry not in cls._fields:
-                    d.pop(entry)
-            for wildcard in cls._fields:
-                if wildcard not in d:
-                    d[wildcard] = "*"
-            if d["timestamp"][-1] != "Z":
-                d["timestamp"] = convert_to_legend_timestamp(d["timestamp"])
-            if "run" in d["run"]:
-                d["run"] = convert_to_legend_run(d["run"])
-            return cls(**d)
+        d = match.groupdict()
+        for entry in list(d):
+            if entry not in cls._fields:
+                d.pop(entry)
+        for wildcard in cls._fields:
+            if wildcard not in d:
+                d[wildcard] = "*"
+        if d["timestamp"][-1] != "Z":
+            d["timestamp"] = convert_to_legend_timestamp(d["timestamp"])
+        if "run" in d["run"]:
+            d["run"] = convert_to_legend_run(d["run"])
+        return cls(**d)
 
     @classmethod
     def unix_time_from_string(cls, value):
