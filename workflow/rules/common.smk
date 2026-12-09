@@ -65,7 +65,6 @@ def expand_wildcard_to_file(wildcards, tier):
         "raw",
         ignore_keys_file=Path(dataflow_configs) / "ignored_cycles.yaml",
     )
-    fk = ProcessingFileKey.get_filekey_from_pattern(Path(files[0]).name)
     return ProcessingFileKey.get_full_path_from_filename(
         files[0], get_pattern_tier(config, "raw", check_in_cycle=False), pattern
     )
