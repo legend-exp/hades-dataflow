@@ -1,7 +1,7 @@
 from pathlib import Path
 import os
 import glob
-from datetime import datetime
+from datetime import UTC, datetime
 
 from dbetto import AttrsDict
 
@@ -37,7 +37,7 @@ if "hades_metadata_version" in config:
     Repo(dataflow_configs).git.checkout(config.hades_metadata_version)
     Repo(dataflow_configs).git.submodule("update", "--init")
 
-time = datetime.now().strftime("%Y%m%dT%H%M%SZ")
+start_time = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
 dataflow_configs_texdb = pre_compile_catalog(Path(dataflow_configs))
 
 
@@ -111,6 +111,6 @@ rule gen_filelist:
     output:
         temp(Path(paths.filelist_path(config)) / "{label}-{tier}.filelist"),
     log:
-        Path(paths.tmp_log_path(config)) / time / "filelists" / "{label}-{tier}.log",
+        Path(paths.tmp_log_path(config)) / start_time / "filelists" / "{label}-{tier}.log",
     script:
         "src/hadesflow/scripts/flow/write_filelist.py"

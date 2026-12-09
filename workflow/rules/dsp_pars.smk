@@ -31,7 +31,7 @@ rule build_pars_dsp_pz_geds:
         decay_const=temp(get_pattern_pars_tmp(config, "dsp", "decay_constant")),
         plots=temp(get_pattern_plts_tmp(config, "dsp", "decay_constant")),
     log:
-        get_pattern_log(config, "par_dsp_decay_constant", time),
+        get_pattern_log(config, "par_dsp_decay_constant", start_time),
     group:
         "par-dsp"
     resources:
@@ -82,7 +82,7 @@ rule build_pars_evtsel_geds:
     output:
         peak_file=temp(get_pattern_pars_tmp(config, "dsp", "peaks", extension="lh5")),
     log:
-        get_pattern_log(config, "par_dsp_event_selection", time),
+        get_pattern_log(config, "par_dsp_event_selection", start_time),
     group:
         "par-dsp"
     resources:
@@ -134,7 +134,7 @@ rule build_pars_dsp_eopt_geds:
         qbb_grid=get_pattern_pars(config, "dsp", "objects", extension="pkl"),
         plots=get_pattern_plts(config, "dsp"),
     log:
-        get_pattern_log(config, "pars_dsp_eopt", time),
+        get_pattern_log(config, "pars_dsp_eopt", start_time),
     group:
         "par-dsp"
     resources:

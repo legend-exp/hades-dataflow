@@ -19,7 +19,7 @@ rule build_hit:
     output:
         tier_file=get_pattern_tier(config, "hit", check_in_cycle=check_in_cycle),
     log:
-        get_pattern_log(config, "tier_hit", time),
+        get_pattern_log(config, "tier_hit", start_time),
     group:
         "tier-hit"
     resources:
