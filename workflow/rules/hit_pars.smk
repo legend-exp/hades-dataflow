@@ -50,9 +50,6 @@ rule par_hit_qc:
         "--cal-files {input.files} "
 
 
-print(get_pattern_pars_tmp(config, "hit", "energy_cal"))
-
-
 # This rule builds the energy calibration using the calibration dsp files
 rule build_energy_calibration:
     input:

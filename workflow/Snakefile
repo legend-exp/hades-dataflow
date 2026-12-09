@@ -5,7 +5,7 @@ from datetime import datetime
 
 from dbetto import AttrsDict
 
-from git import GitCommandError, InvalidGitRepositoryError, Repo
+from git import Repo
 
 import hadesflow.methods.paths as paths
 from hadesflow.methods.patterns import get_pattern_tier, get_pattern_tier_daq
@@ -77,6 +77,14 @@ onstart:
         shell(
             execenv.execenv_pyexe(config, "python")
             + "-c 'from dspeed.processors import *'"
+        )
+        shell(
+            execenv.execenv_pyexe(config, "python")
+            + "-c 'from lh5.compression import *'"
+        )
+        shell(
+            execenv.execenv_pyexe(config, "python")
+            + "-c 'from lgdo.types.vovutils import *'"
         )
 
 
