@@ -6,11 +6,6 @@ from hadesflow.methods.patterns import (
 from legenddataflowscripts.workflow import execenv_pyexe
 
 
-def get_json_output(output):
-    print(output[0])
-    return "'{filekey:" + output + "}'"
-
-
 rule build_raw:
     """
     This rule runs build raw, it takes in a daq file and outputs a raw file
@@ -37,4 +32,4 @@ rule build_raw:
         "--out-spec {params.config_file} "
         "{input} "
         "--kwargs " + "'" + '{{"filekey":' + '"{output}"' + "}}'"
-        " > {log}"
+        " > {log} 2>&1"
