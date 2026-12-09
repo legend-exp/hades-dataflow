@@ -66,7 +66,6 @@ class FileKey(
     def items(self):
         return self._asdict().items()
 
-    @property
     def __str__(self):
         return self.name
 
