@@ -1,4 +1,6 @@
-from .FileKey import FileKey
+from __future__ import annotations
+
+from .filekey import FileKey
 
 __all__ = [
     "FileKey",

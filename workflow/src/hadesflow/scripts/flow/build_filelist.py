@@ -1,7 +1,10 @@
+from __future__ import annotations
+
 import glob
 from pathlib import Path
 
 from dbetto import Props
+
 import hadesflow.methods.patterns as patt
 from hadesflow.methods import FileKey
 from hadesflow.methods.utils import convert_to_daq_run, convert_to_daq_timestamp
@@ -63,7 +66,8 @@ def build_filelist(
 
     for key in filekeys:
         for search_pat in search_pattern:
-            for f in glob.glob(key.get_path_from_filekey(search_pat)[0]):
+            # the pattern has wildcards in the folder names too
+            for f in glob.glob(key.get_path_from_filekey(search_pat)[0]):  # noqa: PTH207
                 _key = FileKey.get_filekey_from_pattern(f, search_pat)
                 # ignored keys are written like file names, without campaign
                 if _key.get_path_from_filekey(FileKey.key_pattern)[0] not in ignore_keys:

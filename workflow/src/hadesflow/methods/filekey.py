@@ -2,14 +2,16 @@
 This module contains classes to convert between keys and files using the patterns defined in patterns.py
 """
 
+from __future__ import annotations
+
 import re
-from functools import cache
 from collections import namedtuple
+from functools import cache
 
 import snakemake as smk
 
 from .patterns import key_pattern
-from .utils import convert_to_legend_timestamp, convert_to_legend_run
+from .utils import convert_to_legend_run, convert_to_legend_timestamp
 
 # key_pattern -> key
 
