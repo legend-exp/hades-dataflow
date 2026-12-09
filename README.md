@@ -1,50 +1,80 @@
 # hades-dataflow
 
-Implementation of an automatic data processing flow for HADES HPGe
-detector characterization data, based on
-[Snakemake](https://snakemake.readthedocs.io/).
+Automatic data processing flow for HADES HPGe detector characterization data,
+based on [Snakemake](https://snakemake.readthedocs.io/). It converts DAQ files
+(`fcio`) to the `raw` tier, then to `dsp` (signal processing) and `hit`
+(calibrated energies and quality cuts), and derives the needed parameters.
 
+## Installation
+
+```shell
+pip install -e ".[runprod]"   # run the production
+pip install -e ".[dev]"       # development: also tests and pre-commit
+pre-commit install            # development only
+```
 
 ## Configuration
 
-Data processing resources are configured via a single site-dependent (and
-possibly user-dependent) configuration file, named "dataflow-config.yaml" in the
-following.
+The site-dependent settings are in `dataflow-config.yaml`. In this file, `$_`
+stands for the folder that contains the file itself, so all paths are relative
+to the repository by default.
 
-## Execution
+The processing metadata (detector parameters, validity ranges, list of ignored
+files) is in the
+[hades-dataflow-config](https://github.com/legend-exp/hades-dataflow-config)
+repository. On the first run, Snakemake clones it into
+`inputs/dataprod/config` and checks out the version set by
+`hades_metadata_version` in `dataflow-config.yaml` (default `main`). Later runs
+never pull: update the metadata with `git pull` in `inputs/dataprod/config`.
 
-Data generation is based on key-lists, which are flat text files
-(extension ".keylist") containing one entry of the form
-`{detector}-{campaign}-{measurement}-{run}-{timestamp}` per line. Key-lists
-can be auto-generated based on the available DAQ or raw tier files
-using Snakemake targets.
+## Input and output files
 
-The special output target `{label}-{tier}.gen` is used to
-generate all files listed in `{label}-{tier}.filelist`. After the files
-are created, the empty file `{label}-{tier}.filelist` will be created to
-mark the successful data production.
+DAQ files are read from `daq/` (setting `paths.tier_daq`), organized as
 
-Snakemake targets like `all-{detector}-{campaign}-{measurement}-{tier}.gen` may be used
-to automatically generate key-lists and file-lists (if not already present)
-and produce all possible output for the given data tier, based on available
-DAQ or raw files which match the target.
-
-* `all.gen`
-* `all-{detector}.gen`
-* `all-{detector}-{campaign}.gen`
-* `all-{detector}-{campaign}-{measurement}.gen`
-* `all-{detector}-{campaign}-{measurement}-{run}.gen`
-* `all-{detector}-{campaign}-{measurement}-{run}-{timestamp}.gen`
-* `all-{detector}-{campaign}-{measurement}-{run}-{timestamp}-{tier}.gen`
-
-which will run the full production for all detectors, resp.
-a specific detector, or a specific detector and campaign, etc.
-
-For example:
-
-```shell
-snakemake all-char_data-V06649A-c1-bkg-dsp.gen
+```
+daq/{detector}/{campaign}/{measurement}/char_data-{detector}-{measurement}-run0001-{YYMMDDTHHMMSS}.fcio
 ```
 
-will run the production of data from the detector `V06649A`, campaign `c1`, measurement `bkg`
-up to the DSP tier.
+All outputs are written to `generated/`: tier files in `generated/tier`,
+parameters in `generated/par`, plots in `generated/plt` and logs in
+`generated/log`.
+
+## Running
+
+```shell
+snakemake --workflow-profile workflow/profiles/default <target>
+```
+
+The `default` profile runs on the local machine with all available cores. The
+`lngs` profile is for the LNGS computing cluster (90 cores, runs the tools in
+the site container).
+
+A target has the form
+
+```
+all[-{experiment}[-{detector}[-{campaign}[-{measurement}[-{run}]]]]]-{tier}.gen
+```
+
+where `{experiment}` is `char_data`, `{campaign}` is like `c1`, `{run}` is like
+`r001` and `{tier}` is `raw`, `dsp` or `hit`. Omitted parts select everything
+available in the DAQ folder. The workflow lists the matching DAQ files and
+produces all outputs up to the requested tier. For example:
+
+```shell
+# everything for one detector, up to the hit tier
+snakemake --workflow-profile workflow/profiles/default all-char_data-V11947B-hit.gen
+
+# one measurement, up to the dsp tier
+snakemake --workflow-profile workflow/profiles/default all-char_data-V06649A-c1-bkg-dsp.gen
+```
+
+Add `-n` to Snakemake for a dry run, which only lists the jobs.
+
+## Tests
+
+```shell
+pytest
+```
+
+The dry-run test needs the metadata repository in `inputs/dataprod/config` and
+is skipped otherwise.
