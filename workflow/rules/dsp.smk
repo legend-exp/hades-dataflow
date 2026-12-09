@@ -13,7 +13,6 @@ from hadesflow.methods.patterns import (
     get_pattern_pars_tmp,
     get_pattern_log,
     get_pattern_pars,
-    get_pattern_log_par,
 )
 from legenddataflowscripts.workflow import execenv_pyexe
 

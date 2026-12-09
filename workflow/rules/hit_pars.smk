@@ -3,7 +3,7 @@ from hadesflow.methods.patterns import (
     get_pattern_plts,
     get_pattern_tier,
     get_pattern_pars_tmp,
-    get_pattern_log_par,
+    get_pattern_log,
     get_pattern_pars,
 )
 
@@ -19,7 +19,7 @@ rule par_hit_qc:
         qc_file=temp(get_pattern_pars_tmp(config, "hit", "qc")),
         plot_file=temp(get_pattern_plts_tmp(config, "hit", "qc")),
     log:
-        get_pattern_log_par(config, "pars_hit_qc", start_time),
+        get_pattern_log(config, "pars_hit_qc", start_time),
     group:
         "par-hit"
     resources:
@@ -67,7 +67,7 @@ rule build_energy_calibration:
         ),
         plot_file=temp(get_pattern_plts_tmp(config, "hit", "energy_cal")),
     log:
-        get_pattern_log_par(config, "pars_hit_energy_cal", start_time),
+        get_pattern_log(config, "pars_hit_energy_cal", start_time),
     wildcard_constraints:
         measurement="th_[^-]+",
     group:
@@ -126,7 +126,7 @@ rule build_aoe_calibration:
         ),
         plot_file=temp(get_pattern_plts_tmp(config, "hit", "aoe_cal")),
     log:
-        get_pattern_log_par(config, "pars_hit_aoe_cal", start_time),
+        get_pattern_log(config, "pars_hit_aoe_cal", start_time),
     wildcard_constraints:
         measurement="th_[^-]+",
     group:
@@ -186,7 +186,7 @@ rule build_lq_calibration:
         ),
         plot_file=get_pattern_plts(config, "hit"),
     log:
-        get_pattern_log_par(config, "pars_hit_lq_cal", start_time),
+        get_pattern_log(config, "pars_hit_lq_cal", start_time),
     wildcard_constraints:
         measurement="th_[^-]+",
     group:
@@ -244,7 +244,7 @@ rule build_energy_calibration_am:
         ),
         plot_file=get_pattern_plts(config, "hit"),
     log:
-        get_pattern_log_par(config, "pars_hit_energy_cal_am", start_time),
+        get_pattern_log(config, "pars_hit_energy_cal_am", start_time),
     wildcard_constraints:
         measurement="am_[^-]+",
     group:
