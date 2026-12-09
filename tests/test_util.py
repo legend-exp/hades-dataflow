@@ -74,6 +74,12 @@ def test_filekey():
     key = FileKey.from_string("char_data-V11947B-th_HS2_top_psa-run0001-230101T123456")
     assert (key.run, key.timestamp) == ("r001", "20230101T123456Z")
 
+    # fields missing in the pattern are left as wildcards
+    key = FileKey.get_filekey_from_pattern(
+        "char_data-V11947B-bkg.txt", "{experiment}-{detector}-{measurement}.txt"
+    )
+    assert key.name == "char_data-V11947B-*-bkg-*-*"
+
 
 def test_filekey_paths(setup):
     pattern = get_pattern_tier(setup, "dsp")

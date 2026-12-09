@@ -100,7 +100,7 @@ class FileKey(
         for wildcard in cls._fields:
             if wildcard not in d:
                 d[wildcard] = "*"
-        if d["timestamp"][-1] != "Z":
+        if d["timestamp"] != "*" and not d["timestamp"].endswith("Z"):
             d["timestamp"] = convert_to_legend_timestamp(d["timestamp"])
         if "run" in d["run"]:
             d["run"] = convert_to_legend_run(d["run"])
