@@ -41,6 +41,12 @@ def test_get_keys_wildcard_run_is_not_duplicated():
     # a concrete run is also searched with its DAQ name
     runs = [k.run for k in get_keys("-char_data-V11947B-c1-th_HS2_top_psa-r001")]
     assert runs == ["r001", "run0001"]
+    # and a concrete timestamp with its DAQ format
+    keys = get_keys(f"-char_data-V11947B-c1-{MEAS}-r001-20240328T104237Z")
+    assert [(k.run, k.timestamp) for k in keys] == [
+        ("r001", "20240328T104237Z"),
+        ("run0001", "240328T104237"),
+    ]
 
 
 @pytest.mark.parametrize("tier", ["daq", "raw"])
@@ -82,6 +88,8 @@ def test_build_filelist_ignore_keys_list(setup, tmp_path):
         ("all", 2),
         ("all-char_data-V11947B-c1", 2),
         ("all-char_data-V11947B-c1-bkg", 0),
+        (f"all-char_data-V11947B-c1-{MEAS}-r001", 2),
+        (f"all-char_data-V11947B-c1-{MEAS}-r001-20240328T104237Z", 1),
     ],
 )
 def test_get_filelist_label(setup, label, n_files):

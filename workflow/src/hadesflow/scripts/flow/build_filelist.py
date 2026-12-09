@@ -4,7 +4,7 @@ from pathlib import Path
 from dbetto import Props
 import hadesflow.methods.patterns as patt
 from hadesflow.methods import FileKey
-from hadesflow.methods.utils import convert_to_daq_run
+from hadesflow.methods.utils import convert_to_daq_run, convert_to_daq_timestamp
 
 
 def get_ignored_keys(ignore_keys_file):
@@ -35,28 +35,16 @@ def get_ignored_keys(ignore_keys_file):
     return ignore_keys
 
 
-def get_keys(
-    keypart,
-):
+def get_keys(keypart):
+    """Return the key of `keypart` and, if different, the same key as written in DAQ file names."""
     key = FileKey.parse_keypart(keypart)
-
-    item_list = []
-    for name, item in key.items():
-        _item = [item]
-        if name == "run" and convert_to_daq_run(item) != item:
-            _item.append(convert_to_daq_run(item))
-        item_list.append(_item)
-
-    filekeys = []
-    for i in item_list[0]:  # experiment
-        for j in item_list[1]:  # detector
-            for k in item_list[2]:  # campaign
-                for i2 in item_list[3]:  # measurement
-                    for j2 in item_list[4]:  # run
-                        for k2 in item_list[5]:  # timestamp
-                            filekeys.append(FileKey(i, j, k, i2, j2, k2))
-
-    return filekeys
+    daq_key = key._replace(
+        run=convert_to_daq_run(key.run),
+        timestamp=(
+            key.timestamp if key.timestamp == "*" else convert_to_daq_timestamp(key.timestamp)
+        ),
+    )
+    return [key] if daq_key == key else [key, daq_key]
 
 
 def build_filelist(
