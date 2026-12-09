@@ -82,13 +82,13 @@ def plot_2614_timemap(
 
 
 def get_median(x):
-    if len(x[~np.isnan(x)]) >= 10:
+    if len(x[~np.isnan(x)]) < 10:
         return np.nan
     return np.nanpercentile(x, 50)
 
 
 def get_err(x):
-    if len(x[~np.isnan(x)]) >= 10:
+    if len(x[~np.isnan(x)]) < 10:
         return np.nan
     return np.nanvar(x) / np.sqrt(len(x))
 
@@ -344,6 +344,8 @@ def par_geds_hit_ecal_am() -> None:
 
     log = build_log(args.log_config, args.log)
 
+    hit_dict = {}
+    in_results_dict = {}
     if args.in_hit_dict:
         hit_dict = Props.read_from(args.in_hit_dict)
         in_results_dict = hit_dict.get("results", {})
@@ -365,13 +367,13 @@ def par_geds_hit_ecal_am() -> None:
     kwarg_dict = Props.read_from(args.config_file)
 
     # convert plot functions from strings to functions and split off baseline and common plots
-    for field, item in kwarg_dict["plot_options"].items():
-        kwarg_dict["plot_options"][field]["function"] = eval(item["function"])
+    for item in kwarg_dict.get("plot_options", {}).values():
+        item["function"] = eval(item["function"])
 
-    bl_plots = kwarg_dict.pop("bl_plot_options")
-    for field, item in bl_plots.items():
-        bl_plots[field]["function"] = eval(item["function"])
-    common_plots = kwarg_dict.pop("common_plots")
+    bl_plots = kwarg_dict.pop("bl_plot_options", {})
+    for item in bl_plots.values():
+        item["function"] = eval(item["function"])
+    common_plots = kwarg_dict.pop("common_plots", [])
 
     with Path(args.files[0]).open() as f:
         files = f.read().splitlines()
@@ -451,7 +453,7 @@ def par_geds_hit_ecal_am() -> None:
                 glines,
                 guess,
                 kwarg_dict.get("deg", 0),
-                debug_mode=kwarg_dict.get("debug_mode", False),
+                debug_mode=kwarg_dict.get("debug_mode", False) | args.debug,
             )
             full_object_dict[cal_energy_param].hpge_get_energy_peaks(
                 e_uncal, etol_kev=5 if args.det_status == "on" else 30, n_sigma=2
@@ -611,9 +613,10 @@ def par_geds_hit_ecal_am() -> None:
     output_dict = convert_dict_np_to_float(
         {"pars": {"operations": hit_dict}, "results": dict(**in_results_dict, ecal=results_dict)}
     )
+    Path(args.save_path).parent.mkdir(parents=True, exist_ok=True)
     Props.write_to(args.save_path, output_dict)
 
     # save calibration objects
+    Path(args.results_path).parent.mkdir(parents=True, exist_ok=True)
     with Path(args.results_path).open("wb") as fp:
-        Path(args.results_path).parent.mkdir(parents=True, exist_ok=True)
         pkl.dump({"ecal": full_object_dict}, fp, protocol=pkl.HIGHEST_PROTOCOL)
