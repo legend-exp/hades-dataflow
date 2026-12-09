@@ -4,9 +4,8 @@ Helper functions for running data production
 
 import pathlib, os
 import snakemake as smk
-from dbetto import AttrsDict
+from dbetto import AttrsDict, TextDB
 from hadesflow.methods.utils import (
-    run_splitter,
     convert_to_daq_timestamp,
     convert_to_daq_run,
 )
@@ -37,16 +36,6 @@ def get_search_pattern(tier):
         return get_pattern_tier(config, "raw", check_in_cycle=False)
 
 
-def get_th_filelist_longest_run(wildcards):
-    # # with open(f"all-{wildcards.detector}-th_HS2_lat_psa-tier1.filelist") as f:
-    # label = f"all-{wildcards.experiment}-{wildcards.detector}-th_HS2_top_psa"
-    # with checkpoints.gen_filelist.get(label=label, tier="raw").output[0].open() as f:
-    #     files = f.read().splitlines()
-    #     run_files = sorted(run_splitter(files), key=len)
-    #     return run_files[-1]
-    return
-
-
 def get_daq_file(wildcards):
     wildcards = dict(wildcards)
     wildcards["timestamp"] = convert_to_daq_timestamp(wildcards["timestamp"])
@@ -65,6 +54,12 @@ def expand_wildcard_to_file(wildcards, tier):
         "raw",
         ignore_keys_file=Path(dataflow_configs) / "ignored_cycles.yaml",
     )
+    if not files:
+        msg = (
+            f"no DAQ file found for detector {wildcards.detector}, "
+            f"campaign {wildcards.campaign}, measurement {wildcards.measurement}"
+        )
+        raise FileNotFoundError(msg)
     return ProcessingFileKey.get_full_path_from_filename(
         files[0], get_pattern_tier(config, "raw", check_in_cycle=False), pattern
     )
