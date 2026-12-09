@@ -4,7 +4,7 @@ import argparse
 import copy
 import pickle as pkl
 import warnings
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 import matplotlib as mpl
@@ -27,7 +27,6 @@ from legenddataflowscripts.utils import (
 )
 
 mpl.use("agg")
-sto = lh5.LH5Store()
 
 warnings.filterwarnings(action="ignore", category=RuntimeWarning)
 try:
@@ -69,13 +68,15 @@ def plot_2614_timemap(
         )
 
     ticks, _ = plt.xticks()
-    plt.xlabel(f"Time starting : {datetime.utcfromtimestamp(ticks[0]).strftime('%d/%m/%y %H:%M')}")
+    plt.xlabel(
+        f"Time starting : {datetime.fromtimestamp(ticks[0], UTC).strftime('%d/%m/%y %H:%M')}"
+    )
     plt.ylabel("Energy(keV)")
     plt.ylim([erange[0], erange[1]])
 
     plt.xticks(
         ticks,
-        [datetime.utcfromtimestamp(tick).strftime("%H:%M") for tick in ticks],
+        [datetime.fromtimestamp(tick, UTC).strftime("%H:%M") for tick in ticks],
     )
     plt.close()
     return fig
@@ -203,13 +204,15 @@ def plot_baseline_timemap(
     )
 
     ticks, _ = plt.xticks()
-    plt.xlabel(f"Time starting : {datetime.utcfromtimestamp(ticks[0]).strftime('%d/%m/%y %H:%M')}")
+    plt.xlabel(
+        f"Time starting : {datetime.fromtimestamp(ticks[0], UTC).strftime('%d/%m/%y %H:%M')}"
+    )
     plt.ylabel("Baseline Value")
     plt.ylim([mean - n_spread * spread, mean + n_spread * spread])
 
     plt.xticks(
         ticks,
-        [datetime.utcfromtimestamp(tick).strftime("%H:%M") for tick in ticks],
+        [datetime.fromtimestamp(tick, UTC).strftime("%H:%M") for tick in ticks],
     )
     plt.close()
     return fig
@@ -274,7 +277,7 @@ def monitor_parameters(files, lh5_path, parameters):
     return out_dict
 
 
-def get_results_dict(ecal_class, data, cal_energy_param, selection_string):  # noqa : ARG001
+def get_results_dict(ecal_class):
     if np.isnan(ecal_class.pars).all():
         return {}
     results_dict = copy.deepcopy(ecal_class.results["hpge_fit_energy_peaks"])
@@ -413,7 +416,7 @@ def par_geds_hit_ecal_am() -> None:
     full_object_dict = {}
 
     for energy_param, cal_energy_param in zip(
-        kwarg_dict["energy_params"], cal_energy_params, strict=False
+        kwarg_dict["energy_params"], cal_energy_params, strict=True
     ):
         e_uncal = data.query(selection_string)[energy_param].to_numpy()
 
@@ -435,7 +438,7 @@ def par_geds_hit_ecal_am() -> None:
             msg = f"e_uncal should not be empty! energy_param: {energy_param}"
             raise ValueError(msg)
 
-        guess = 59.5409 / bins[np.nanargmax(hist)]
+        guess = glines[0] / bins[np.nanargmax(hist)]
         full_object_dict[cal_energy_param] = HPGeCalibration(
             energy_param,
             glines,
@@ -447,7 +450,7 @@ def par_geds_hit_ecal_am() -> None:
             e_uncal,
             etol_kev=2 if args.det_status == "on" else 5,
         )
-        if 59.5409 not in full_object_dict[cal_energy_param].peaks_kev:
+        if glines[0] not in full_object_dict[cal_energy_param].peaks_kev:
             full_object_dict[cal_energy_param] = HPGeCalibration(
                 energy_param,
                 glines,
@@ -460,7 +463,7 @@ def par_geds_hit_ecal_am() -> None:
             )
         full_object_dict[cal_energy_param].hpge_fit_energy_peaks(
             e_uncal,
-            peaks_kev=[59.5409],
+            peaks_kev=glines,
             peak_pars=pk_pars,
             tail_weight=kwarg_dict.get("tail_weight", 0),
             n_events=kwarg_dict.get("n_events", None),
@@ -489,9 +492,7 @@ def par_geds_hit_ecal_am() -> None:
 
         data[cal_energy_param] = nb_poly(energy, full_object_dict[cal_energy_param].pars)
 
-        results_dict[cal_energy_param] = get_results_dict(
-            full_object_dict[cal_energy_param], data, cal_energy_param, selection_string
-        )
+        results_dict[cal_energy_param] = get_results_dict(full_object_dict[cal_energy_param])
 
         hit_dict.update({cal_energy_param: full_object_dict[cal_energy_param].gen_pars_dict()})
 
@@ -575,9 +576,7 @@ def par_geds_hit_ecal_am() -> None:
 
     # get baseline plots and save all plots to file
     if args.plot_path:
-        common_dict = baseline_tracking_plots(
-            sorted(files), args.table_name, plot_options=bl_plots
-        )
+        common_dict = baseline_tracking_plots(files, args.table_name, plot_options=bl_plots)
 
         for plot in list(common_dict):
             if plot not in common_plots:
