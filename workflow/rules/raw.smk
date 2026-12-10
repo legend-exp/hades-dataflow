@@ -1,8 +1,9 @@
 """Snakemake rule for the raw tier: converts each DAQ file to LH5."""
 
 from hadesflow.methods.patterns import (
-    get_pattern_tier,
+    get_pattern_benchmark,
     get_pattern_log,
+    get_pattern_tier,
 )
 
 
@@ -16,6 +17,8 @@ rule build_raw:
         ),
     log:
         get_pattern_log(config, "tier_raw", start_time),
+    benchmark:
+        get_pattern_benchmark(config, "tier_raw")
     group:
         "tier-raw"
     params:

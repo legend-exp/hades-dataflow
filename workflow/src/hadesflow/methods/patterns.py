@@ -8,6 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from .paths import (
+    benchmarks_path,
     get_pars_path,
     get_tier_path,
     pars_path,
@@ -84,6 +85,16 @@ def get_pattern_plts(setup, tier, name=None):
         / "{campaign}"
         / "{measurement}"
         / _file_name("plt", tier, name, "pkl")
+    )
+
+
+def get_pattern_benchmark(setup, processing_step):
+    """Pattern of the Snakemake benchmark files of a processing step."""
+    return (
+        Path(benchmarks_path(setup))
+        / processing_step
+        / "{campaign}"
+        / (key_pattern() + f"-{processing_step}.tsv")
     )
 
 
