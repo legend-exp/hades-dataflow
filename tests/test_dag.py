@@ -45,8 +45,7 @@ def test_dry_run_one_detector(tmp_path, raw_outside_cycle, nersc_io):
     if raw_outside_cycle:
         config["paths"]["tier_raw"] = str(tmp_path / "other_cycle/raw")
     if nersc_io:
-        config["read_only_fs_sub_pattern"] = ["^/global", "/dvs_ro"]
-        config["scratch"] = str(tmp_path / "scratch")
+        config["nersc"] = {"dvs_ro": True, "scratch": str(tmp_path / "scratch")}
     write_dict(config, tmp_path / "dataflow-config.yaml")
     (tmp_path / "inputs/dataprod").mkdir(parents=True)
     (tmp_path / "inputs/dataprod/config").symlink_to(config_repo)

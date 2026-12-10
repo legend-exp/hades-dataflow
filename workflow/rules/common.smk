@@ -16,21 +16,22 @@ from hadesflow.methods.patterns import (
     get_pattern_tier_daq,
     get_pattern_tier,
 )
-from hadesflow.methods.scratch import (
+from hadesflow.methods.nersc import (
     copy_from_scratch,
+    dvs_ro,
     mkdir_on_scratch,
     on_scratch,
 )
 from hadesflow.scripts.flow.build_filelist import get_filelist_full_wildcards
-from legenddataflowscripts.workflow import as_ro
 
 
 def ro(path):
-    return as_ro(config, path)
+    """Path(s) to read `path` from: via /dvs_ro if ``config.nersc.dvs_ro`` is true."""
+    return dvs_ro(config, path)
 
 
 def scratch(path):
-    """Path where a job writes `path`: on scratch if ``config.scratch`` is set."""
+    """Path where a job writes `path`: on scratch if ``config.nersc.scratch`` is set."""
     return on_scratch(config, path, start_time)
 
 
