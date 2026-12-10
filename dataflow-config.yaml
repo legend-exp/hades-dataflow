@@ -8,8 +8,9 @@ check_log_files: true
 
 # NERSC: read the inputs through the read-only mount of CFS, write the tier
 # files on scratch and copy them to their final place at the end of each job
-# read_only_fs_sub_pattern: ["^/global", "/dvs_ro"]
-# scratch: $SCRATCH/hades-dataflow
+nersc:
+  dvs_ro: false
+  scratch: false # e.g. $SCRATCH/hades-dataflow
 
 # all paths are relative to this file by default
 paths:
