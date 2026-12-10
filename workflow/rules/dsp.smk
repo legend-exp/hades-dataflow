@@ -5,6 +5,7 @@ with the dsp parameters from the Th-228 measurement of the detector.
 
 from hadesflow.methods.patterns import (
     get_pattern_tier,
+    get_pattern_benchmark,
     get_pattern_log,
 )
 
@@ -17,6 +18,8 @@ rule build_dsp:
         tier_file=get_pattern_tier(config, "dsp", check_in_cycle=check_in_cycle),
     log:
         get_pattern_log(config, "tier_dsp", start_time),
+    benchmark:
+        get_pattern_benchmark(config, "tier_dsp")
     group:
         "tier-dsp"
     resources:

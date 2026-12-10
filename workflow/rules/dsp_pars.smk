@@ -11,6 +11,7 @@ from hadesflow.methods.patterns import (
     get_pattern_plts_tmp,
     get_pattern_pars,
     get_pattern_plts,
+    get_pattern_benchmark,
     get_pattern_log,
 )
 from hadesflow.methods.paths import filelist_path
@@ -27,6 +28,8 @@ rule build_pars_dsp_pz_geds:
         plots=temp(get_pattern_plts_tmp(config, "dsp", "decay_constant")),
     log:
         get_pattern_log(config, "par_dsp_decay_constant", start_time),
+    benchmark:
+        get_pattern_benchmark(config, "par_dsp_decay_constant")
     group:
         "par-dsp"
     resources:
@@ -77,6 +80,8 @@ rule build_pars_evtsel_geds:
         peak_file=temp(get_pattern_pars_tmp(config, "dsp", "peaks", extension="lh5")),
     log:
         get_pattern_log(config, "par_dsp_event_selection", start_time),
+    benchmark:
+        get_pattern_benchmark(config, "par_dsp_event_selection")
     group:
         "par-dsp"
     resources:
@@ -129,6 +134,8 @@ rule build_pars_dsp_eopt_geds:
         plots=get_pattern_plts(config, "dsp"),
     log:
         get_pattern_log(config, "pars_dsp_eopt", start_time),
+    benchmark:
+        get_pattern_benchmark(config, "pars_dsp_eopt")
     group:
         "par-dsp"
     resources:

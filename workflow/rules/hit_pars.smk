@@ -10,6 +10,7 @@ from hadesflow.methods.patterns import (
     get_pattern_plts_tmp,
     get_pattern_plts,
     get_pattern_pars_tmp,
+    get_pattern_benchmark,
     get_pattern_log,
     get_pattern_pars,
 )
@@ -28,6 +29,8 @@ rule par_hit_qc:
         plot_file=temp(get_pattern_plts_tmp(config, "hit", "qc")),
     log:
         get_pattern_log(config, "pars_hit_qc", start_time),
+    benchmark:
+        get_pattern_benchmark(config, "pars_hit_qc")
     group:
         "par-hit"
     resources:
@@ -76,6 +79,8 @@ rule build_energy_calibration:
         plot_file=temp(get_pattern_plts_tmp(config, "hit", "energy_cal")),
     log:
         get_pattern_log(config, "pars_hit_energy_cal", start_time),
+    benchmark:
+        get_pattern_benchmark(config, "pars_hit_energy_cal")
     wildcard_constraints:
         measurement="th_[^-]+",
     group:
@@ -135,6 +140,8 @@ rule build_aoe_calibration:
         plot_file=temp(get_pattern_plts_tmp(config, "hit", "aoe_cal")),
     log:
         get_pattern_log(config, "pars_hit_aoe_cal", start_time),
+    benchmark:
+        get_pattern_benchmark(config, "pars_hit_aoe_cal")
     wildcard_constraints:
         measurement="th_[^-]+",
     group:
@@ -195,6 +202,8 @@ rule build_lq_calibration:
         plot_file=get_pattern_plts(config, "hit"),
     log:
         get_pattern_log(config, "pars_hit_lq_cal", start_time),
+    benchmark:
+        get_pattern_benchmark(config, "pars_hit_lq_cal")
     wildcard_constraints:
         measurement="th_[^-]+",
     group:
@@ -253,6 +262,8 @@ rule build_energy_calibration_am:
         plot_file=get_pattern_plts(config, "hit"),
     log:
         get_pattern_log(config, "pars_hit_energy_cal_am", start_time),
+    benchmark:
+        get_pattern_benchmark(config, "pars_hit_energy_cal_am")
     wildcard_constraints:
         measurement="am_[^-]+",
     group:

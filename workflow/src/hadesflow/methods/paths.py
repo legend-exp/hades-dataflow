@@ -59,5 +59,9 @@ def tmp_log_path(setup):
     return setup["paths"]["tmp_log"]
 
 
+def benchmarks_path(setup):
+    return setup["paths"]["benchmarks"]
+
+
 def filelist_path(setup):
     return setup["paths"]["tmp_filelists"]

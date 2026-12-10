@@ -50,8 +50,9 @@ daq/{detector}/{campaign}/{measurement}/char_data-{detector}-{measurement}-run00
 ```
 
 All outputs are written to `generated/`: tier files in `generated/tier`,
-parameters in `generated/par`, plots in `generated/plt` and logs in
-`generated/log`.
+parameters in `generated/par`, plots in `generated/plt`, logs in
+`generated/log` and the Snakemake benchmark of each job (run time, memory,
+data read and written) in `generated/benchmarks`.
 
 ## Running
 

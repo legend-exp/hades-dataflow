@@ -5,6 +5,7 @@ with the hit parameters (calibrations) of the detector.
 
 from hadesflow.methods.patterns import (
     get_pattern_tier,
+    get_pattern_benchmark,
     get_pattern_log,
 )
 
@@ -17,6 +18,8 @@ rule build_hit:
         tier_file=get_pattern_tier(config, "hit", check_in_cycle=check_in_cycle),
     log:
         get_pattern_log(config, "tier_hit", start_time),
+    benchmark:
+        get_pattern_benchmark(config, "tier_hit")
     group:
         "tier-hit"
     resources:

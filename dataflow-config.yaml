@@ -28,9 +28,10 @@ paths:
   par_dsp: $_/generated/par/dsp
   par_hit: $_/generated/par/hit
 
-  # plots and logs
+  # plots, logs and job benchmarks (run time, memory, I/O)
   plt: $_/generated/plt
   log: $_/generated/log
+  benchmarks: $_/generated/benchmarks
 
   # temporary files
   tmp_plt: $_/generated/tmp/plt
