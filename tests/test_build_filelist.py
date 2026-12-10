@@ -22,7 +22,7 @@ KEYS = [f"char_data-V11947B-{MEAS}-r001-20{s[:6]}T{s[7:]}Z" for s in STAMPS]
 
 @pytest.fixture
 def setup(tmp_path):
-    config = load_dict(Path(__file__).parents[1] / "dataflow-config.yaml")
+    config = load_dict(Path(__file__).parents[1] / "templates/default.yaml")
     subst_vars(config, var_values={"_": str(tmp_path)})
     daq = tmp_path / "daq/V11947B/c1" / MEAS
     daq.mkdir(parents=True)
