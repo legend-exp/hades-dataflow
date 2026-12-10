@@ -25,7 +25,8 @@
   (`[tool.pixi.*]` in `pyproject.toml`, tasks there, `pixi.lock` not committed).
 - `hadesflow/warmup.py`: Numba precompilation, run by the `warmup` pixi task
   before `prod`/`snakemake`.
-- `dataflow-config.yaml`: paths. `$_` expands to its folder.
+- `dataflow-config.yaml` (git-ignored, copied from `templates/*.yaml`): paths.
+  `$_` expands to its folder.
   Inputs: `daq/`, `inputs/`. Outputs: `generated/`.
 - NERSC I/O: tier rules read inputs via `ro()` (`/dvs_ro`) and write outputs
   via `to_scratch()`, `scratch()`, `from_scratch()` (`common.smk`,

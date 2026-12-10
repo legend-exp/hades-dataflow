@@ -29,9 +29,15 @@ pre-commit install
 
 ## Configuration
 
-The site-dependent settings are in `dataflow-config.yaml`. In this file, `$_`
-stands for the folder that contains the file itself, so all paths are relative
-to the repository by default.
+The site-dependent settings are in `dataflow-config.yaml`, in the root of the
+repository. To start, copy a template from the `templates/` folder and edit it:
+
+```shell
+cp templates/default.yaml dataflow-config.yaml  # or templates/nersc.yaml
+```
+
+In this file, `$_` stands for the folder that contains the file itself, so all
+paths are relative to the repository by default.
 
 The processing metadata (detector parameters, validity ranges, list of ignored
 files) is in the
@@ -127,8 +133,8 @@ export HDF5_USE_FILE_LOCKING=FALSE
 ```
 
 The I/O of the Community File System (CFS) at NERSC is slow. The `nersc` block
-of `dataflow-config.yaml` makes the jobs faster (both settings are off by
-default):
+of `dataflow-config.yaml` makes the jobs faster (both settings are off in
+`templates/default.yaml` and on in `templates/nersc.yaml`):
 
 ```yaml
 nersc:

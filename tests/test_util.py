@@ -22,7 +22,7 @@ KEY = "char_data-V11947B-th_HS2_top_psa-r001-20230101T123456Z"
 
 @pytest.fixture(scope="module")
 def setup():
-    config = load_dict(Path(__file__).parents[1] / "dataflow-config.yaml")
+    config = load_dict(Path(__file__).parents[1] / "templates/default.yaml")
     subst_vars(config, var_values={"_": str(PROD)})
     return config
 
@@ -99,3 +99,19 @@ def test_filekey_no_match(setup):
         FileKey.get_filekey_from_pattern("/some/other/file.lh5", pattern)
     with pytest.raises(ValueError, match="does not match"):
         FileKey.get_filekey_from_pattern("nonsense")
+
+
+def test_templates_have_same_keys():
+    def keys(d, prefix=""):
+        out = set()
+        for k, v in d.items():
+            out.add(prefix + k)
+            if isinstance(v, dict):
+                out |= keys(v, f"{prefix}{k}.")
+        return out
+
+    templates = sorted((Path(__file__).parents[1] / "templates").glob("*.yaml"))
+    assert len(templates) > 1
+    expected = keys(load_dict(templates[0]))
+    for path in templates[1:]:
+        assert keys(load_dict(path)) == expected, path.name
